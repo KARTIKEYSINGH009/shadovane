@@ -1,0 +1,30 @@
+{
+  "seed": 42,
+  "best_epoch": 267,
+  "aug_samples": 11748,
+  "total_distill_samples": 14685,
+  "teacher_blend_weights": [
+    0.48308720543143274,
+    0.12780869450300017,
+    0.3891041000655671
+  ],
+  "teacher_vs_true": {
+    "val_r2": 0.9027624724184642,
+    "val_mae": 0.0054809650915751094,
+    "test_r2": 0.9159616360859287,
+    "test_mae": 0.005248630399461148
+  },
+  "student_vs_teacher": {
+    "val_mae": 0.0011548122550292625,
+    "test_mae": 0.0011174221094659128
+  },
+  "student_vs_true": {
+    "val_r2": 0.9044244754871613,
+    "val_mae": 0.005366409451803455,
+    "test_r2": 0.9143945501725446,
+    "test_mae": 0.005282587239986748
+  },
+  "gate_threshold": 0.002,
+  "gate_passed": true,
+  "runtime_sec": 783.82
+}

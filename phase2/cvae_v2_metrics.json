@@ -1,0 +1,34 @@
+{
+  "seed": 42,
+  "best_epoch": 231,
+  "hyperparams": {
+    "latent_dim": 6,
+    "hidden_dim": 96,
+    "dropout": 0.15,
+    "beta_max": 0.05,
+    "warmup_epochs": 40,
+    "free_bits": 0.25,
+    "lambda_aero": 500.0
+  },
+  "final_train": {
+    "total": 0.2751968459872758,
+    "recon": 0.19662333512979988,
+    "kl_raw": 1.494543395482402,
+    "aero": 2.1176994509888627e-06
+  },
+  "final_val": {
+    "total": 0.3029221929945387,
+    "recon": 0.22499127283289627,
+    "kl_raw": 1.4189862650793952,
+    "aero": 2.5916265946540767e-06
+  },
+  "probe_022_fastback_wwc": {
+    "n_samples": 500,
+    "cd_mean": 0.2195226550102234,
+    "cd_std": 0.0006459939177148044,
+    "mean_param_std": 0.22487549483776093,
+    "best_abs_error": 1.3113021850585938e-06
+  },
+  "collapse_check_passed": true,
+  "runtime_sec": 344.5
+}
