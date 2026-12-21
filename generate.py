@@ -54,6 +54,41 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+# Cd range present in the merged training data. Targets outside it ask
+# the cVAE to extrapolate beyond every design it has seen.
+CD_DATA_MIN = 0.20
+CD_DATA_MAX = 0.32
+# At mean hardpoints the Phase 2 setup could not reach Cd 0.20; the
+# observed floor was about 0.2055. Targets below it are legal input
+# but should warn instead of silently missing.
+CD_REACHABLE_FLOOR = 0.2055
+
+
+def validate_args(args: argparse.Namespace) -> list[str]:
+    """Validate CLI input. Returns warnings; raises ValueError on
+    input that cannot produce a meaningful design."""
+    if not CD_DATA_MIN <= args.target_cd <= CD_DATA_MAX:
+        raise ValueError(
+            f"--target-cd {args.target_cd} is outside the training "
+            f"data range [{CD_DATA_MIN}, {CD_DATA_MAX}]. The model "
+            "has never seen such a design; pick a target inside "
+            "the range."
+        )
+    if args.n_candidates < 1:
+        raise ValueError(
+            f"--n-candidates must be at least 1, got {args.n_candidates}."
+        )
+    warnings = []
+    if args.target_cd < CD_REACHABLE_FLOOR:
+        warnings.append(
+            f"Target Cd {args.target_cd:.4f} is below the observed "
+            f"reachable floor of about {CD_REACHABLE_FLOOR} at mean "
+            "hardpoints. Generation will run, but expect the best "
+            "candidate to miss the target."
+        )
+    return warnings
+
+
 HARDPOINT_FLAG = {
     "a_car_length": "car_length",
     "a_car_width": "car_width",
@@ -68,6 +103,13 @@ HARDPOINT_FLAG = {
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    try:
+        warnings = validate_args(args)
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 2
+    for warning in warnings:
+        print(f"warning: {warning}")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
 
