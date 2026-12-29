@@ -184,3 +184,28 @@ body.demo-locked .inputs input,body.demo-locked .inputs select{opacity:.55}
 #sign-in-error{color:var(--red);min-height:18px}
 .saved-run{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:8px 11px;margin-top:8px;font-family:var(--mono);font-size:12px}
 .saved-run:hover{color:var(--text);border-color:var(--faint)}
+
+/* Guided demo: recruiter explores real presets without sign-in */
+.guided-bar{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(420px,1.5fr) minmax(250px,.9fr);gap:16px;align-items:stretch;margin:12px 14px 0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.guided-intro strong{display:block;font-size:17px;line-height:1.35;margin:5px 0}
+.guided-intro p,.guided-actions p{color:var(--muted);font-size:13px}
+.scenario-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scenario{text-align:left;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:13px}
+.scenario b,.scenario span{display:block}.scenario span{color:var(--muted);font-size:12.5px;margin-top:5px}
+.scenario:hover{border-color:var(--faint)}.scenario.active{border-color:var(--amber);background:#1c170d}
+.guided-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.guided-actions .run-btn{padding:10px 18px}
+.tour-card{position:fixed;right:18px;bottom:52px;width:min(390px,calc(100vw - 28px));z-index:70;background:#151b24;border:1px solid var(--amber-dim);border-radius:12px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.tour-card[hidden]{display:none}
+.tour-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-family:var(--mono);font-size:12px}
+.tour-progress{height:5px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:12px 0 16px}
+.tour-progress span{display:block;height:100%;width:0;background:var(--amber);transition:width .35s ease}
+.tour-card h2{color:var(--text);font-size:20px;letter-spacing:0;text-transform:none;margin-bottom:8px}
+.tour-card p{color:var(--muted);font-size:14px;min-height:66px}
+.tour-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+.tour-actions .run-btn{padding:9px 18px}
+.tour-highlight{outline:2px solid var(--amber)!important;outline-offset:4px;border-radius:8px}
+@media(max-width:1100px){.guided-bar{grid-template-columns:1fr}.scenario-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.guided-bar{margin:10px;padding:14px}.scenario-row{grid-template-columns:1fr}.tour-card{right:14px;bottom:14px}.tour-card p{min-height:0}}
+.tour-card{bottom:64px;max-height:calc(100vh - 92px);overflow:auto}
+@media(max-width:760px){.tour-card{bottom:14px;max-height:calc(100vh - 28px)}}

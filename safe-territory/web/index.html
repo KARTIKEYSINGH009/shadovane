@@ -39,13 +39,40 @@
   <div class="ribbon-group"><button type="button" class="tool primary" id="ribbon-run">▶<span>Run</span></button><button type="button" class="tool" id="ribbon-reset">↺<span>Reset</span></button></div>
   <div class="ribbon-group"><button type="button" class="tool view-tool active" data-view="Iso">⬡<span>Iso</span></button><button type="button" class="tool view-tool" data-view="Side">▭<span>Side</span></button><button type="button" class="tool view-tool" data-view="Top">▱<span>Top</span></button><button type="button" class="tool view-tool" data-view="Front">▢<span>Front</span></button></div>
   <div class="ribbon-group"><button type="button" class="tool" disabled title="Planned: pressure field needs CFD">◐<span>Pressure</span></button><button type="button" class="tool" disabled title="Illustrative only in concept viewport">≋<span>Streamlines</span></button><button type="button" class="tool" disabled title="Planned: parametric STL render">▦<span>Wireframe</span></button></div>
-  <div class="ribbon-group"><a class="tool" id="ribbon-json" href="/static/demo-report.json" download>⇩<span>Report</span></a><button type="button" class="tool" disabled title="STL export via local API">⬢<span>Export STL</span></button></div>
+  <div class="ribbon-group"><a class="tool" id="ribbon-json" href="/static/demo-report.json" download>⇩<span>Report</span></a><button type="button" class="tool" id="ribbon-stl" title="STL export is signed-in only">⬢<span>Export STL</span></button></div>
 </div>
 
 <div class="access-banner" id="access-banner">
   <strong id="access-title">Demo Desk, no sign-in needed</strong>
-  <span id="access-text">You are viewing the embedded real benchmark. Inputs are read-only. Sign in with an API key to run live generation, download reports and STL, and open saved runs.</span>
+  <span id="access-text">Explore the guided tour, preset scenarios, candidates, tabs and proof from the embedded real benchmark. Sign in only for a custom run, STL export, saved runs or API access.</span>
   <button type="button" class="text-btn access-cta" id="access-cta">Sign in for full access</button>
+</div>
+<section class="guided-bar" aria-label="Guided demo and preset scenarios">
+  <div class="guided-intro">
+    <span class="kicker">Guided demo · about 60 seconds</span>
+    <strong>See what Shadovane proves, and what it refuses to claim.</strong>
+    <p>Preset scenarios replay measured real-benchmark results. They do not run new compute.</p>
+  </div>
+  <div class="scenario-row" role="group" aria-label="Preset scenarios">
+    <button type="button" class="scenario active" data-scenario="reachable"><b>Cd 0.220 reachable</b><span>Best candidate 0.21897</span></button>
+    <button type="button" class="scenario" data-scenario="below-floor"><b>Cd 0.200 below floor</b><span>Conservative floor 0.21088</span></button>
+    <button type="button" class="scenario" data-scenario="roof-tax"><b>Roof-height drag tax</b><span>+10 mm step, −0.00457 Cd</span></button>
+  </div>
+  <div class="guided-actions">
+    <button type="button" class="run-btn" id="tour-start">Start 60s tour</button>
+    <p id="scenario-readout" aria-live="polite">Real benchmark, fastback WWC, 500 candidates: target Cd 0.220 is above the 0.21088 conservative floor. Best candidate Cd 0.21897, gate 17 / 463 / 20.</p>
+  </div>
+</section>
+<div class="tour-card" id="tour-card" hidden role="dialog" aria-label="Guided tour">
+  <div class="tour-top"><span id="tour-step-label">Step 1 of 6</span><button type="button" class="text-btn" id="tour-exit">Exit tour</button></div>
+  <div class="tour-progress"><span id="tour-progress-bar"></span></div>
+  <h2 id="tour-title">Target</h2>
+  <p id="tour-text"></p>
+  <div class="tour-actions">
+    <button type="button" class="chip" id="tour-back">Back</button>
+    <button type="button" class="chip" id="tour-pause">Pause</button>
+    <button type="button" class="run-btn" id="tour-next">Next</button>
+  </div>
 </div>
 <main class="layout">
   <!-- LEFT: inputs -->
@@ -67,7 +94,7 @@
 
     <h2 class="props-head">Properties</h2>
 
-    <section class="group">
+    <section class="group tour-target" id="target-group">
       <div class="group-head"><span>Target drag</span><output id="target-cd-label">0.220</output></div>
       <input id="target-cd-range" type="range" min="0.195" max="0.280" step="0.001" value="0.220" aria-label="Target Cd" />
       <div class="preset-row">
@@ -126,11 +153,11 @@
           <span>Parametric STL shell pending visual render. Streamlines are illustrative, not CFD.</span>
         </figcaption>
       </figure>
-      <div class="candidate-head"><h3>Candidate designs</h3><span id="run-id-tag">Real benchmark run</span></div>
+      <div class="candidate-head tour-target" id="candidate-block"><h3>Candidate designs</h3><span id="run-id-tag">Real benchmark run</span></div>
       <div class="candidate-strip" id="candidates-grid"></div>
     </div>
 
-    <div class="panel tabs-panel">
+    <div class="panel tabs-panel tour-target" id="tabs-panel">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" class="tab active" data-tab="tax">Drag tax</button>
         <button type="button" role="tab" class="tab" data-tab="proof">Proof</button>
@@ -161,13 +188,13 @@
       <span class="gate-badge" id="selected-gate">Accept · trust region only</span>
     </section>
 
-    <section class="result-block">
+    <section class="result-block tour-target" id="floor-block">
       <span class="kicker">Lowest reachable Cd, floor</span>
       <strong class="mid-number" id="kpi-floor">0.2109</strong>
       <p id="kpi-floor-sub">Conservative floor. Raw model floor 0.2022 sits below nearby real cars, so it is not certified.</p>
     </section>
 
-    <section class="result-block">
+    <section class="result-block tour-target" id="gate-block">
       <span class="kicker">Safety gate, 500 candidates</span>
       <strong class="mid-number" id="kpi-gates">17 / 463 / 20</strong>
       <p>Accept / verify with CFD / reject. Most designs need CFD. That is the gate doing its job.</p>
@@ -181,10 +208,10 @@
 
     <section class="result-block" id="saved-runs-block">
       <span class="kicker">Saved runs</span>
-      <p id="saved-runs-note">Sign in to see saved runs.</p>
+      <p id="saved-runs-note">Saved runs are signed-in only.</p><button type="button" class="chip" id="saved-runs-signin">Sign in for saved runs</button>
       <div id="saved-runs-list"></div>
     </section>
-    <section class="cfd-box">
+    <section class="cfd-box tour-target" id="cfd-block">
       <span class="kicker">CFD status</span>
       <strong>Not verified / pending</strong>
       <p>First OpenFOAM check done. Absolute Cd is not verified yet. No candidate here is CFD-proven.</p>

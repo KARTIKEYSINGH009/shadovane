@@ -37,10 +37,11 @@
     $('access-title').textContent = signedIn ? 'Full access unlocked' : 'Demo Desk, no sign-in needed';
     $('access-text').textContent = signedIn
       ? 'Live generation, report and STL downloads, and saved runs are unlocked for this tab.'
-      : 'You are viewing the embedded real benchmark. Inputs are read-only. Sign in with an API key to run live generation, download reports and STL, and open saved runs.';
+      : 'Explore the guided tour, preset scenarios, candidates, tabs and proof from the embedded real benchmark. Sign in only for a custom run, STL export, saved runs or API access.';
     $('access-cta').hidden = signedIn;
     $('download-bar').hidden = !signedIn;
-    if (!signedIn) { $('saved-runs-note').textContent = 'Sign in to see saved runs.'; $('saved-runs-list').innerHTML = ''; }
+    if (!signedIn) { $('saved-runs-note').textContent = 'Saved runs are signed-in only.'; $('saved-runs-list').innerHTML = ''; }
+    $('saved-runs-signin').hidden = signedIn;
     setStatus(null, signedIn ? 'signed in, live backend' : 'demo desk, embedded real benchmark', false);
   }
   async function loadSavedRuns() {
@@ -313,6 +314,95 @@
     } catch (e) { $('sign-in-error').textContent = e.message; }
     finally { $('sign-in-submit').disabled = false; }
   });
+
+  // Guided demo presets: measured benchmark replay only, never new compute.
+  const SCENARIOS = {
+    reachable: {
+      target: '0.220', tab: 'proof',
+      readout: 'Real benchmark, fastback WWC, 500 candidates: target Cd 0.220 is above the 0.21088 conservative floor. Best candidate Cd 0.21897, gate 17 / 463 / 20.',
+      hint: 'Conservative floor for this platform: 0.2109. Target is reachable.',
+    },
+    'below-floor': {
+      target: '0.200', tab: 'proof',
+      readout: 'Real benchmark sweep, fastback WWC, 300 candidates: target Cd 0.200 is below the 0.21088 conservative floor, so reachability is false. Best sweep candidate Cd 0.20281 still misses the target; gate 10 / 255 / 35. Shadovane refuses the claim instead of inventing a car.',
+      hint: 'Conservative floor for this platform: 0.2109. Target 0.200 is below the floor, not reachable on this platform.',
+    },
+    'roof-tax': {
+      target: '0.220', tab: 'tax',
+      readout: 'Real benchmark drag tax: a +10 mm roof-height step gives −0.00457 Cd (drag relief) after the aero shape is re-optimised. Surrogate sensitivity only, not CFD proof. Rear window is the largest penalty at +0.00418 Cd per +15 mm.',
+      hint: 'Conservative floor for this platform: 0.2109. Roof-height sensitivity is shown in Drag tax.',
+    },
+  };
+  function activateTab(key) {
+    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x.dataset.tab === key));
+    ['tax', 'proof', 'map'].forEach((k) => { $(`tab-${k}`).hidden = k !== key; });
+    if (key === 'map') drawMap();
+  }
+  function runScenario(key) {
+    const sc = SCENARIOS[key]; if (!sc) return;
+    document.querySelectorAll('.scenario').forEach((b) => b.classList.toggle('active', b.dataset.scenario === key));
+    $('scenario-readout').textContent = sc.readout;
+    $('target-cd-label').textContent = sc.target;
+    $('target-cd-range').value = sc.target;
+    document.querySelectorAll('.cd-preset').forEach((b) => b.classList.toggle('active', b.dataset.cd === sc.target));
+    $('target-hint').textContent = sc.hint;
+    activateTab(sc.tab);
+    if (key === 'reachable' && report) selectCandidate(0);
+    log(`Preset scenario loaded: ${key}. Measured benchmark replay, no new compute.`);
+  }
+  document.querySelectorAll('.scenario').forEach((b) => b.addEventListener('click', () => runScenario(b.dataset.scenario)));
+
+  const TOUR = [
+    ['target-group', '1. Start with a target', 'The engineer names target Cd 0.220, fastback body and WWC wheels. Shadovane works backwards from that number instead of only scoring a finished car.'],
+    ['candidate-block', '2. Inspect candidates', 'The real benchmark generated 500 candidates. Best shown candidate is Cd 0.21897. Click any candidate or simulation-tree row to inspect it without signing in.'],
+    ['gate-block', '3. Read the safety gate', 'Gate routing is 17 accept, 463 verify with CFD and 20 reject. Most candidates need CFD. Accept means trust-region routing only, never verified.'],
+    ['floor-block', '4. Respect the floor', 'Conservative floor is Cd 0.21088. A 0.200 target is below it, so the preset scenario marks it unreachable instead of rewarding a model lie.'],
+    ['tabs-panel', '5. Price the hardpoints', 'Drag tax shows what each fixed packaging step costs or saves. Roof height +10 mm gives −0.00457 Cd in the surrogate. Proof and Territory map stay open in Demo Desk.'],
+    ['cfd-block', '6. End with honest CFD status', 'OpenFOAM first check is done, but absolute Cd is not verified. Custom runs, STL export, saved runs and API access need sign-in. Recruiter proof is already visible.'],
+  ];
+  let tourIndex = 0, tourTimer = null, tourPaused = false;
+  function clearTourHighlight() { document.querySelectorAll('.tour-highlight').forEach((el) => el.classList.remove('tour-highlight')); }
+  function stopTourTimer() { if (tourTimer) clearInterval(tourTimer); tourTimer = null; }
+  function scheduleTour() {
+    stopTourTimer();
+    if (tourPaused || $('tour-card').hidden) return;
+    tourTimer = setInterval(() => { if (tourIndex < TOUR.length - 1) showTourStep(tourIndex + 1); else endTour(); }, 10000);
+  }
+  function showTourStep(i) {
+    tourIndex = Math.max(0, Math.min(TOUR.length - 1, i));
+    const [id, title, text] = TOUR[tourIndex];
+    clearTourHighlight();
+    const el = $(id); if (el) { el.classList.add('tour-highlight'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (tourIndex === 4) activateTab('tax');
+    $('tour-step-label').textContent = `Step ${tourIndex + 1} of ${TOUR.length} · about 60 seconds`;
+    $('tour-title').textContent = title;
+    $('tour-text').textContent = text;
+    $('tour-progress-bar').style.width = ((tourIndex + 1) / TOUR.length * 100) + '%';
+    $('tour-back').disabled = tourIndex === 0;
+    $('tour-next').textContent = tourIndex === TOUR.length - 1 ? 'Finish' : 'Next';
+    scheduleTour();
+  }
+  function startTour() { tourPaused = false; $('tour-pause').textContent = 'Pause'; $('tour-card').hidden = false; showTourStep(0); log('Guided 60-second tour started.'); }
+  function endTour() { stopTourTimer(); clearTourHighlight(); $('tour-card').hidden = true; log('Guided tour finished. Demo Desk remains open without sign-in.'); }
+  $('tour-start').addEventListener('click', startTour);
+  $('tour-exit').addEventListener('click', endTour);
+  $('tour-back').addEventListener('click', () => showTourStep(tourIndex - 1));
+  $('tour-next').addEventListener('click', () => { if (tourIndex === TOUR.length - 1) endTour(); else showTourStep(tourIndex + 1); });
+  $('tour-pause').addEventListener('click', () => { tourPaused = !tourPaused; $('tour-pause').textContent = tourPaused ? 'Resume' : 'Pause'; scheduleTour(); });
+
+  function promptSignIn(action) {
+    if (signedIn) return false;
+    openSignIn();
+    $('sign-in-error').textContent = `${action} is signed-in only. Guided tour, presets, candidates, tabs and proof stay open without sign-in.`;
+    log(`${action} needs sign-in. Demo exploration remains open.`, 'warn');
+    return true;
+  }
+  $('ribbon-stl').addEventListener('click', () => {
+    if (promptSignIn('STL export')) return;
+    if (report) downloadAuthed(`/api/runs/${report.meta.run_id}/candidates/${report.top_candidates[selected].rank}/stl`, `${report.meta.run_id}-candidate-${report.top_candidates[selected].rank}.stl`);
+  });
+  $('saved-runs-signin').addEventListener('click', () => promptSignIn('Saved runs'));
+
   log('Shadovane workbench initialised. Loading benchmark report…');
   fetch('/api/metadata')
     .then((r) => { if (!r.ok) throw new Error('offline'); return r.json(); })
