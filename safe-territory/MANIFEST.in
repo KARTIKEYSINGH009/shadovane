@@ -1,0 +1,8 @@
+include README.md LICENSE NOTICE SECURITY.md PRODUCTION_READINESS.md
+include Dockerfile docker-compose.yml .env.example requirements.txt requirements-dev.txt
+recursive-include web *.html *.css *.js *.tsx
+recursive-include openfoam *.md *.py *.sh
+recursive-include benchmarks *.py
+global-exclude *.pyc
+global-exclude __pycache__
+prune reports/saved_runs

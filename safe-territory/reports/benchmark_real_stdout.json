@@ -1,0 +1,272 @@
+{
+  "runtime_mode": "REAL_DRIVAERNET_CSV",
+  "cfd_verified": false,
+  "init_seconds": 59.078,
+  "total_benchmark_seconds": 83.24,
+  "surrogate_metrics": {
+    "teacher_val": {
+      "n": 555,
+      "r2": 0.9027624724232012,
+      "mae": 0.005480965091482545,
+      "bias": -4.3583969475470066e-07
+    },
+    "teacher_test": {
+      "n": 559,
+      "r2": 0.9159616360983512,
+      "mae": 0.005248630398832848,
+      "bias": 4.596384523312786e-05
+    },
+    "student_vs_teacher_val_mae": 0.00128,
+    "student_vs_teacher_test_mae": 0.00122,
+    "student_vs_true_test_r2": 0.9157,
+    "conformal_90_half_width": 0.01137,
+    "conformal_90_test_coverage": 0.9159,
+    "conformal_95_half_width": 0.01357,
+    "conformal_95_test_coverage": 0.9499
+  },
+  "target_sweep_fastback_wwc": {
+    "0.20": {
+      "ensemble_median_abs_error": 0.006,
+      "ensemble_best_abs_error": 0.00023,
+      "top1_ensemble_cd": 0.20281,
+      "top1_gate": "ACCEPT",
+      "gate_counts": {
+        "ACCEPT": 8,
+        "VERIFY_CFD": 257,
+        "REJECT": 35
+      },
+      "target_reachable_in_trust_region": false
+    },
+    "0.21": {
+      "ensemble_median_abs_error": 0.00154,
+      "ensemble_best_abs_error": 2e-05,
+      "top1_ensemble_cd": 0.21027,
+      "top1_gate": "ACCEPT",
+      "gate_counts": {
+        "ACCEPT": 13,
+        "VERIFY_CFD": 273,
+        "REJECT": 14
+      },
+      "target_reachable_in_trust_region": true
+    },
+    "0.22": {
+      "ensemble_median_abs_error": 0.00107,
+      "ensemble_best_abs_error": 0.0,
+      "top1_ensemble_cd": 0.21898,
+      "top1_gate": "ACCEPT",
+      "gate_counts": {
+        "ACCEPT": 10,
+        "VERIFY_CFD": 279,
+        "REJECT": 11
+      },
+      "target_reachable_in_trust_region": true
+    },
+    "0.25": {
+      "ensemble_median_abs_error": 0.00085,
+      "ensemble_best_abs_error": 1e-05,
+      "top1_ensemble_cd": 0.25011,
+      "top1_gate": "VERIFY_CFD",
+      "gate_counts": {
+        "ACCEPT": 0,
+        "VERIFY_CFD": 263,
+        "REJECT": 37
+      },
+      "target_reachable_in_trust_region": true
+    }
+  },
+  "datumdual_body_floors": {
+    "estateback": {
+      "trust_region_floor_cd": 0.23332,
+      "trust_region_gate": "ACCEPT",
+      "known_reference_floor_cd": 0.2055,
+      "below_known_reference_floor": false,
+      "gate_before_known_reference_floor_rule": "ACCEPT",
+      "certification_status": "not_certified",
+      "certification_note": "Floor is not certified and not CFD-certified (certification_status=not_certified): no CFD proof yet. ACCEPT, if shown, means inside the surrogate trust region only.",
+      "cfd_verified": false,
+      "unconstrained_gate": "REJECT",
+      "reward_hacking_caught": true
+    },
+    "fastback": {
+      "trust_region_floor_cd": 0.20217,
+      "trust_region_gate": "VERIFY_CFD",
+      "known_reference_floor_cd": 0.2055,
+      "below_known_reference_floor": true,
+      "gate_before_known_reference_floor_rule": "ACCEPT",
+      "certification_status": "not_certified",
+      "certification_note": "Floor Cd 0.20217 is below the known reference floor 0.2055: labelled VERIFY_CFD (CFD-verify), not certified (certification_status=not_certified), until real CFD verifies it. Gate before this floor rule was ACCEPT.",
+      "cfd_verified": false,
+      "unconstrained_gate": "REJECT",
+      "reward_hacking_caught": true
+    },
+    "notchback": {
+      "trust_region_floor_cd": 0.20603,
+      "trust_region_gate": "ACCEPT",
+      "known_reference_floor_cd": 0.2055,
+      "below_known_reference_floor": false,
+      "gate_before_known_reference_floor_rule": "ACCEPT",
+      "certification_status": "not_certified",
+      "certification_note": "Floor is not certified and not CFD-certified (certification_status=not_certified): no CFD proof yet. ACCEPT, if shown, means inside the surrogate trust region only.",
+      "cfd_verified": false,
+      "unconstrained_gate": "REJECT",
+      "reward_hacking_caught": true
+    }
+  },
+  "drag_tax_sign_stability": {
+    "matched_hardpoints": 8,
+    "total_hardpoints": 8,
+    "sign_agreement_ratio": 1.0
+  },
+  "marginforge_unseen_predictiveness": {
+    "n_evaluated": 240,
+    "n_score_perturbations": 96,
+    "n_unseen_perturbations": 96,
+    "protocol": "predeclared stability score; common random numbers; antithetic symmetric families; unseen seed 1.6x correlated stress",
+    "spearman_margin_vs_stability": 0.6275621104533063,
+    "p_value": 1.0994521556697475e-27,
+    "spearman_bootstrap_95ci": [
+      0.5197606357357936,
+      0.7195909862289307
+    ],
+    "top_quartile_unseen_p90_degradation": 0.002338393542196284,
+    "bottom_quartile_unseen_p90_degradation": 0.0034410418917159703,
+    "top_beats_bottom": true
+  },
+  "geometry_checks_by_body": {
+    "estateback": {
+      "all_checks_pass": true,
+      "watertight": true,
+      "manifold": true,
+      "self_intersections": 0,
+      "triangles": 1536,
+      "length_error_mm": 0.0,
+      "width_error_mm": 0.0,
+      "height_error_mm": 0.0,
+      "mapping_mode": "real_drivaer_delta",
+      "params_used_count": 23,
+      "clipped_params": [],
+      "mapped_dimensions": {
+        "length_m": 4.647327733866327,
+        "width_m": 1.8036410209414369,
+        "height_m": 1.4325915537298264,
+        "greenhouse_angle_deg": 18.5,
+        "windscreen_length_m": 1.1200864317518897,
+        "rear_window_length_m": 0.9465393157892408,
+        "front_bumper_length_m": 0.90224923040143,
+        "trunklid_length_m": 0.4899742685995642,
+        "diffuser_angle_deg": 6.390111744403838,
+        "rear_slant_deg": 14.948111146688461,
+        "windscreen_rake_deg": 56.405413436889646
+      }
+    },
+    "fastback": {
+      "all_checks_pass": true,
+      "watertight": true,
+      "manifold": true,
+      "self_intersections": 0,
+      "triangles": 1536,
+      "length_error_mm": 0.0,
+      "width_error_mm": 0.0,
+      "height_error_mm": 0.0,
+      "mapping_mode": "real_drivaer_delta",
+      "params_used_count": 23,
+      "clipped_params": [],
+      "mapped_dimensions": {
+        "length_m": 4.647327733866327,
+        "width_m": 1.8036410209414369,
+        "height_m": 1.4325915537298264,
+        "greenhouse_angle_deg": 18.5,
+        "windscreen_length_m": 1.1200864317518897,
+        "rear_window_length_m": 0.9465393157892408,
+        "front_bumper_length_m": 0.90224923040143,
+        "trunklid_length_m": 0.4899742685995642,
+        "diffuser_angle_deg": 6.390111744403838,
+        "rear_slant_deg": 14.948111146688461,
+        "windscreen_rake_deg": 56.405413436889646
+      }
+    },
+    "notchback": {
+      "all_checks_pass": true,
+      "watertight": true,
+      "manifold": true,
+      "self_intersections": 0,
+      "triangles": 1536,
+      "length_error_mm": 0.0,
+      "width_error_mm": 0.0,
+      "height_error_mm": 0.0,
+      "mapping_mode": "real_drivaer_delta",
+      "params_used_count": 23,
+      "clipped_params": [],
+      "mapped_dimensions": {
+        "length_m": 4.647327733866327,
+        "width_m": 1.8036410209414369,
+        "height_m": 1.4325915537298264,
+        "greenhouse_angle_deg": 18.5,
+        "windscreen_length_m": 1.1200864317518897,
+        "rear_window_length_m": 0.9465393157892408,
+        "front_bumper_length_m": 0.90224923040143,
+        "trunklid_length_m": 0.4899742685995642,
+        "diffuser_angle_deg": 6.390111744403838,
+        "rear_slant_deg": 14.948111146688461,
+        "windscreen_rake_deg": 56.405413436889646
+      }
+    }
+  },
+  "measured_drivaernet_reference": {
+    "dataset_usable_designs": 4051,
+    "dataset_target": "Cd only (DrivAerNet++ 23 parameters: 8 hardpoints + 15 aero)",
+    "aerosurrogate_ensemble": {
+      "val_r2": 0.9042,
+      "test_r2": 0.9168,
+      "test_mae": 0.00522,
+      "conformal_90_half_width": 0.0107,
+      "conformal_95_half_width": 0.0136,
+      "latency_ms": 0.6,
+      "group_kfold_r2": 0.8881,
+      "group_kfold_bar": 0.895
+    },
+    "shadovane_phase2": {
+      "student_vs_teacher_val_mae": 0.00115,
+      "student_vs_teacher_test_mae": 0.00112,
+      "student_vs_true_test_r2": 0.9144,
+      "student_vs_true_test_mae": 0.00528,
+      "fastback_wwc_median_err_025": 0.00114,
+      "fastback_wwc_median_err_022": 0.00108,
+      "fastback_wwc_median_err_021": 0.00028,
+      "fastback_wwc_median_err_020": 0.00549,
+      "mean_hardpoints_floor_cd": 0.2055,
+      "low_side_bias_at_022_025": 0.001,
+      "cfd_proof_completed": false
+    },
+    "trust_region_2026_12_29": {
+      "teacher_backend": "HistGBDT",
+      "teacher_val_r2": 0.9028,
+      "teacher_val_mae": 0.00548,
+      "teacher_test_r2": 0.916,
+      "teacher_test_mae": 0.00525,
+      "conformal_90_half_width": 0.01136,
+      "conformal_90_test_coverage": 0.916,
+      "conformal_95_half_width": 0.01352,
+      "conformal_95_test_coverage": 0.948,
+      "generated_n": 2000,
+      "generated_ensemble_median_abs_err": 0.00198,
+      "generated_best_abs_err": 7.8e-06,
+      "generated_ensemble_mean_cd": 0.21821,
+      "generated_gate_counts": {
+        "ACCEPT": 35,
+        "VERIFY_CFD": 1963,
+        "REJECT": 2
+      },
+      "top_candidate_index": 892,
+      "top_candidate_ensemble_cd": 0.220027,
+      "top_candidate_disagreement": 0.000761,
+      "top_candidate_ood": 1.744,
+      "top_candidate_margin_survival": 1.0,
+      "optimised_floor_student_cd": 0.19728,
+      "optimised_floor_ensemble_cd": 0.20071,
+      "optimised_floor_gate": "REJECT"
+    },
+    "honest_positioning": "Target-first inverse design with safe territory and solver-verified routing. Not claimed better than PhysicsX or Neural Concept overall. ACCEPT means inside surrogate trust region only \u2014 never CFD-verified without real OpenFOAM runs."
+  },
+  "honesty": "Tabular surrogate trust region only \u2014 NO CFD PROOF YET. ACCEPT means inside calibrated surrogate trust region (val q80 disagreement and 5-NN OOD), NOT verified by CFD or wind tunnel. A floor Cd below the known reference floor 0.2055 (e.g. fastback 0.20217) is labelled VERIFY_CFD with certification_status=not_certified, not a certified floor claim, until real CFD verifies it. MarginForge measures tabular parameter perturbation survival, not unsteady CFD cliffs. Parametric STL is a closed car-shell approximation, not Class-A CAD."
+}

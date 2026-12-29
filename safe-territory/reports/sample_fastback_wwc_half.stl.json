@@ -1,0 +1,16 @@
+{
+  "source": "reports/sample_fastback_wwc.stl",
+  "out": "reports/sample_fastback_wwc_half.stl",
+  "source_triangles": 1536,
+  "half_triangles": 862,
+  "bounds_min": [
+    0.0,
+    -9.032730119429289e-11,
+    0.12668842076829145
+  ],
+  "bounds_max": [
+    4.647327899932861,
+    0.9018204808235168,
+    1.4320122134529996
+  ]
+}

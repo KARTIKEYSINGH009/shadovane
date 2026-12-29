@@ -1,0 +1,52 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Shadovane Safe-Territory CFD Proof Template     |
+|   \\  /    A nd           |                                                 |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+
+application     simpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         600;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   200;
+purgeWrite      2;
+writeFormat     ascii;
+writePrecision  7;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    forceCoeffs1
+    {
+        type            forceCoeffs;
+        libs            ("libforces.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         ("carBody");
+        rho             rhoInf;
+        rhoInf          1.225;
+        log             true;
+        liftDir         (0 0 1);
+        dragDir         (__DRAG_DIR_X__ __DRAG_DIR_Y__ 0);
+        CofR            (__COFR_X__ 0 0);
+        pitchAxis       (0 1 0);
+        magUInf         __U_INF__;
+        lRef            __L_REF__;
+        Aref            __A_REF__;
+    }
+}

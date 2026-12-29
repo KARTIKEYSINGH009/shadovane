@@ -1,0 +1,36 @@
+services:
+  shadovane:
+    build: .
+    image: shadovane-safe-territory:1.0.0
+    restart: unless-stopped
+    ports:
+      # Localhost only by default. Put a TLS reverse proxy in front for public use.
+      - "127.0.0.1:8000:8000"
+    environment:
+      SHADOVANE_ENV: production
+      SHADOVANE_CORS_ORIGINS: ${SHADOVANE_CORS_ORIGINS:-http://127.0.0.1:8000,http://localhost:8000}
+      SHADOVANE_API_KEY: ${SHADOVANE_API_KEY:-}
+      SHADOVANE_CSV_PATH: ${SHADOVANE_CSV_PATH:-}
+      SHADOVANE_MAX_SAVED_RUNS: ${SHADOVANE_MAX_SAVED_RUNS:-200}
+      SHADOVANE_RATE_LIMIT_PER_MINUTE: ${SHADOVANE_RATE_LIMIT_PER_MINUTE:-30}
+      SHADOVANE_LOG_LEVEL: ${SHADOVANE_LOG_LEVEL:-INFO}
+    volumes:
+      - shadovane-runs:/data/saved_runs
+      # Optional real CSV: uncomment and set SHADOVANE_CSV_PATH=/data/drivaer.csv
+      # - ./data/drivaer.csv:/data/drivaer.csv:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  shadovane-runs:

@@ -1,0 +1,323 @@
+{
+  "runtime_mode": "REAL_DRIVAERNET_CSV",
+  "cfd_verified": false,
+  "init_seconds": 205.747,
+  "total_benchmark_seconds": 267.52,
+  "surrogate_metrics": {
+    "teacher_val": {
+      "n": 555,
+      "r2": 0.9027624724232011,
+      "mae": 0.00548096509148255,
+      "bias": -4.358396947568011e-07
+    },
+    "teacher_test": {
+      "n": 559,
+      "r2": 0.9159616360983522,
+      "mae": 0.005248630398832793,
+      "bias": 4.5963845233155914e-05
+    },
+    "student_vs_teacher_val_mae": 0.00128,
+    "student_vs_teacher_test_mae": 0.00121,
+    "student_vs_true_test_r2": 0.9158,
+    "conformal_90_half_width": 0.01137,
+    "conformal_90_test_coverage": 0.9159,
+    "conformal_95_half_width": 0.01357,
+    "conformal_95_test_coverage": 0.9499
+  },
+  "target_sweep_fastback_wwc": {
+    "0.20": {
+      "ensemble_median_abs_error": 0.00602,
+      "ensemble_best_abs_error": 0.00024,
+      "top1_ensemble_cd": 0.20281,
+      "top1_gate": "ACCEPT",
+      "gate_counts": {
+        "ACCEPT": 10,
+        "VERIFY_CFD": 255,
+        "REJECT": 35
+      },
+      "target_reachable_in_trust_region": false,
+      "target_reachable_conservative": false,
+      "raw_floor_cd": 0.20217,
+      "conservative_floor_cd": 0.21088,
+      "empirical_local_min_cd": 0.21031,
+      "empirical_local_q05_cd": 0.21088,
+      "floor_caution": true
+    },
+    "0.21": {
+      "ensemble_median_abs_error": 0.00156,
+      "ensemble_best_abs_error": 1e-05,
+      "top1_ensemble_cd": 0.21021,
+      "top1_gate": "ACCEPT",
+      "gate_counts": {
+        "ACCEPT": 14,
+        "VERIFY_CFD": 273,
+        "REJECT": 13
+      },
+      "target_reachable_in_trust_region": false,
+      "target_reachable_conservative": false,
+      "raw_floor_cd": 0.20217,
+      "conservative_floor_cd": 0.21088,
+      "empirical_local_min_cd": 0.21031,
+      "empirical_local_q05_cd": 0.21088,
+      "floor_caution": true
+    },
+    "0.22": {
+      "ensemble_median_abs_error": 0.00111,
+      "ensemble_best_abs_error": 0.0,
+      "top1_ensemble_cd": 0.21901,
+      "top1_gate": "ACCEPT",
+      "gate_counts": {
+        "ACCEPT": 11,
+        "VERIFY_CFD": 278,
+        "REJECT": 11
+      },
+      "target_reachable_in_trust_region": true,
+      "target_reachable_conservative": true,
+      "raw_floor_cd": 0.20217,
+      "conservative_floor_cd": 0.21088,
+      "empirical_local_min_cd": 0.21031,
+      "empirical_local_q05_cd": 0.21088,
+      "floor_caution": true
+    },
+    "0.25": {
+      "ensemble_median_abs_error": 0.00088,
+      "ensemble_best_abs_error": 0.0,
+      "top1_ensemble_cd": 0.24994,
+      "top1_gate": "VERIFY_CFD",
+      "gate_counts": {
+        "ACCEPT": 0,
+        "VERIFY_CFD": 270,
+        "REJECT": 30
+      },
+      "target_reachable_in_trust_region": true,
+      "target_reachable_conservative": true,
+      "raw_floor_cd": 0.20217,
+      "conservative_floor_cd": 0.21088,
+      "empirical_local_min_cd": 0.21031,
+      "empirical_local_q05_cd": 0.21088,
+      "floor_caution": true
+    }
+  },
+  "datumdual_body_floors": {
+    "estateback": {
+      "trust_region_floor_cd": 0.23329,
+      "raw_floor_cd": 0.23329,
+      "conservative_floor_cd": 0.23877,
+      "empirical_local_min_cd": 0.23652,
+      "empirical_local_q05_cd": 0.23877,
+      "empirical_support_cd": 0.23877,
+      "empirical_k": 25,
+      "empirical_neighbor_count": 25,
+      "below_empirical_support": true,
+      "floor_caution": true,
+      "trust_region_gate": "VERIFY_CFD",
+      "known_reference_floor_cd": 0.2055,
+      "below_known_reference_floor": false,
+      "gate_before_known_reference_floor_rule": "ACCEPT",
+      "certification_status": "not_certified",
+      "certification_note": "Raw floor Cd 0.23329 is below empirical local q05 support: floor_caution=true, labelled VERIFY_CFD (CFD-verify), not certified (certification_status=not_certified), until real CFD verifies it. Gate before floor-caution rule was ACCEPT. Empirical local support from k=25 nearest same body/wheel train cars by hardpoints: min 0.23652, q05 0.23877; conservative floor max(raw, q05) = 0.23877.",
+      "cfd_verified": false,
+      "unconstrained_gate": "REJECT",
+      "reward_hacking_caught": true
+    },
+    "fastback": {
+      "trust_region_floor_cd": 0.20217,
+      "raw_floor_cd": 0.20217,
+      "conservative_floor_cd": 0.21088,
+      "empirical_local_min_cd": 0.21031,
+      "empirical_local_q05_cd": 0.21088,
+      "empirical_support_cd": 0.21088,
+      "empirical_k": 25,
+      "empirical_neighbor_count": 25,
+      "below_empirical_support": true,
+      "floor_caution": true,
+      "trust_region_gate": "VERIFY_CFD",
+      "known_reference_floor_cd": 0.2055,
+      "below_known_reference_floor": true,
+      "gate_before_known_reference_floor_rule": "ACCEPT",
+      "certification_status": "not_certified",
+      "certification_note": "Raw floor Cd 0.20217 is below empirical local q05 support and below fastback WWC known reference 0.2055: floor_caution=true, labelled VERIFY_CFD (CFD-verify), not certified (certification_status=not_certified), until real CFD verifies it. Gate before floor-caution rule was ACCEPT. Empirical local support from k=25 nearest same body/wheel train cars by hardpoints: min 0.21031, q05 0.21088; conservative floor max(raw, q05) = 0.21088.",
+      "cfd_verified": false,
+      "unconstrained_gate": "REJECT",
+      "reward_hacking_caught": true
+    },
+    "notchback": {
+      "trust_region_floor_cd": 0.20603,
+      "raw_floor_cd": 0.20603,
+      "conservative_floor_cd": 0.20822,
+      "empirical_local_min_cd": 0.20339,
+      "empirical_local_q05_cd": 0.20822,
+      "empirical_support_cd": 0.20822,
+      "empirical_k": 25,
+      "empirical_neighbor_count": 25,
+      "below_empirical_support": true,
+      "floor_caution": true,
+      "trust_region_gate": "VERIFY_CFD",
+      "known_reference_floor_cd": 0.2055,
+      "below_known_reference_floor": false,
+      "gate_before_known_reference_floor_rule": "ACCEPT",
+      "certification_status": "not_certified",
+      "certification_note": "Raw floor Cd 0.20603 is below empirical local q05 support: floor_caution=true, labelled VERIFY_CFD (CFD-verify), not certified (certification_status=not_certified), until real CFD verifies it. Gate before floor-caution rule was ACCEPT. Empirical local support from k=25 nearest same body/wheel train cars by hardpoints: min 0.20339, q05 0.20822; conservative floor max(raw, q05) = 0.20822.",
+      "cfd_verified": false,
+      "unconstrained_gate": "REJECT",
+      "reward_hacking_caught": true
+    }
+  },
+  "drag_tax_sign_stability": {
+    "matched_hardpoints": 8,
+    "total_hardpoints": 8,
+    "sign_agreement_ratio": 1.0
+  },
+  "marginforge_unseen_predictiveness": {
+    "n_evaluated": 240,
+    "n_score_perturbations": 96,
+    "n_unseen_perturbations": 96,
+    "protocol": "predeclared stability score; common random numbers; antithetic symmetric families; unseen seed 1.6x correlated stress",
+    "spearman_margin_vs_stability": 0.6532891196027708,
+    "p_value": 1.3656187885639108e-30,
+    "spearman_bootstrap_95ci": [
+      0.5576314802419086,
+      0.7397825554983131
+    ],
+    "top_quartile_unseen_p90_degradation": 0.002336344076925421,
+    "bottom_quartile_unseen_p90_degradation": 0.003434612884470677,
+    "top_beats_bottom": true
+  },
+  "geometry_checks_by_body": {
+    "estateback": {
+      "all_checks_pass": true,
+      "watertight": true,
+      "manifold": true,
+      "self_intersections": 0,
+      "triangles": 1536,
+      "length_error_mm": 0.0,
+      "width_error_mm": 0.0,
+      "height_error_mm": 0.0,
+      "mapping_mode": "real_drivaer_delta",
+      "params_used_count": 23,
+      "clipped_params": [],
+      "mapped_dimensions": {
+        "length_m": 4.647327733866327,
+        "width_m": 1.8036410209414369,
+        "height_m": 1.4325915537298264,
+        "greenhouse_angle_deg": 18.5,
+        "windscreen_length_m": 1.1200864317518897,
+        "rear_window_length_m": 0.9465393157892408,
+        "front_bumper_length_m": 0.90224923040143,
+        "trunklid_length_m": 0.4899742685995642,
+        "diffuser_angle_deg": 6.315562617778778,
+        "rear_slant_deg": 14.966506397724151,
+        "windscreen_rake_deg": 56.4752268075943
+      }
+    },
+    "fastback": {
+      "all_checks_pass": true,
+      "watertight": true,
+      "manifold": true,
+      "self_intersections": 0,
+      "triangles": 1536,
+      "length_error_mm": 0.0,
+      "width_error_mm": 0.0,
+      "height_error_mm": 0.0,
+      "mapping_mode": "real_drivaer_delta",
+      "params_used_count": 23,
+      "clipped_params": [],
+      "mapped_dimensions": {
+        "length_m": 4.647327733866327,
+        "width_m": 1.8036410209414369,
+        "height_m": 1.4325915537298264,
+        "greenhouse_angle_deg": 18.5,
+        "windscreen_length_m": 1.1200864317518897,
+        "rear_window_length_m": 0.9465393157892408,
+        "front_bumper_length_m": 0.90224923040143,
+        "trunklid_length_m": 0.4899742685995642,
+        "diffuser_angle_deg": 6.315562617778778,
+        "rear_slant_deg": 14.966506397724151,
+        "windscreen_rake_deg": 56.4752268075943
+      }
+    },
+    "notchback": {
+      "all_checks_pass": true,
+      "watertight": true,
+      "manifold": true,
+      "self_intersections": 0,
+      "triangles": 1536,
+      "length_error_mm": 0.0,
+      "width_error_mm": 0.0,
+      "height_error_mm": 0.0,
+      "mapping_mode": "real_drivaer_delta",
+      "params_used_count": 23,
+      "clipped_params": [],
+      "mapped_dimensions": {
+        "length_m": 4.647327733866327,
+        "width_m": 1.8036410209414369,
+        "height_m": 1.4325915537298264,
+        "greenhouse_angle_deg": 18.5,
+        "windscreen_length_m": 1.1200864317518897,
+        "rear_window_length_m": 0.9465393157892408,
+        "front_bumper_length_m": 0.90224923040143,
+        "trunklid_length_m": 0.4899742685995642,
+        "diffuser_angle_deg": 6.315562617778778,
+        "rear_slant_deg": 14.966506397724151,
+        "windscreen_rake_deg": 56.4752268075943
+      }
+    }
+  },
+  "measured_drivaernet_reference": {
+    "dataset_usable_designs": 4051,
+    "dataset_target": "Cd only (DrivAerNet++ 23 parameters: 8 hardpoints + 15 aero)",
+    "aerosurrogate_ensemble": {
+      "val_r2": 0.9042,
+      "test_r2": 0.9168,
+      "test_mae": 0.00522,
+      "conformal_90_half_width": 0.0107,
+      "conformal_95_half_width": 0.0136,
+      "latency_ms": 0.6,
+      "group_kfold_r2": 0.8881,
+      "group_kfold_bar": 0.895
+    },
+    "shadovane_phase2": {
+      "student_vs_teacher_val_mae": 0.00115,
+      "student_vs_teacher_test_mae": 0.00112,
+      "student_vs_true_test_r2": 0.9144,
+      "student_vs_true_test_mae": 0.00528,
+      "fastback_wwc_median_err_025": 0.00114,
+      "fastback_wwc_median_err_022": 0.00108,
+      "fastback_wwc_median_err_021": 0.00028,
+      "fastback_wwc_median_err_020": 0.00549,
+      "mean_hardpoints_floor_cd": 0.2055,
+      "low_side_bias_at_022_025": 0.001,
+      "cfd_proof_completed": false
+    },
+    "trust_region_2026_12_29": {
+      "teacher_backend": "HistGBDT",
+      "teacher_val_r2": 0.9028,
+      "teacher_val_mae": 0.00548,
+      "teacher_test_r2": 0.916,
+      "teacher_test_mae": 0.00525,
+      "conformal_90_half_width": 0.01136,
+      "conformal_90_test_coverage": 0.916,
+      "conformal_95_half_width": 0.01352,
+      "conformal_95_test_coverage": 0.948,
+      "generated_n": 2000,
+      "generated_ensemble_median_abs_err": 0.00198,
+      "generated_best_abs_err": 7.8e-06,
+      "generated_ensemble_mean_cd": 0.21821,
+      "generated_gate_counts": {
+        "ACCEPT": 35,
+        "VERIFY_CFD": 1963,
+        "REJECT": 2
+      },
+      "top_candidate_index": 892,
+      "top_candidate_ensemble_cd": 0.220027,
+      "top_candidate_disagreement": 0.000761,
+      "top_candidate_ood": 1.744,
+      "top_candidate_margin_survival": 1.0,
+      "optimised_floor_student_cd": 0.19728,
+      "optimised_floor_ensemble_cd": 0.20071,
+      "optimised_floor_gate": "REJECT"
+    },
+    "honest_positioning": "Target-first inverse design with safe territory and solver-verified routing. Not claimed better than PhysicsX or Neural Concept overall. ACCEPT means inside surrogate trust region only \u2014 never CFD-verified without real OpenFOAM runs."
+  },
+  "honesty": "Tabular surrogate trust region only \u2014 NO CFD PROOF YET. ACCEPT means inside calibrated surrogate trust region (val q80 disagreement and 5-NN OOD), NOT verified by CFD or wind tunnel. Conservative floor = max(raw trust-region floor, empirical local q05 Cd from k=25 nearest same body/wheel train cars by hardpoints); reachability uses conservative floor. Raw below empirical support, or below 0.2055 for fastback WWC, sets floor_caution=true and VERIFY_CFD, certification_status=not_certified. MarginForge measures tabular parameter perturbation survival, not unsteady CFD cliffs. Parametric STL is a closed car-shell approximation, not Class-A CAD."
+}

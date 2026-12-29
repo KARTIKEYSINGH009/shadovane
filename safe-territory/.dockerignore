@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+.pytest_cache
+__pycache__
+*.pyc
+reports/saved_runs
+reports/*.png
+*.zip
+.env
+.env.*
+!.env.example

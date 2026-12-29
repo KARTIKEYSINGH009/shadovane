@@ -1,0 +1,63 @@
+name: CI
+
+# Local-only until this package is placed at a GitHub repository root.
+# If it stays in a subdirectory, move this workflow to the repo root and
+# set working-directory / path filters to that subdirectory.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      # Synthetic fixture only in CI. Real DrivAer data is not committed.
+      SHADOVANE_CSV_PATH: ""
+      SHADOVANE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install CPU torch
+        run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install package and test deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[api,dev]"
+      - name: Compile check
+        run: python -m compileall -q api shadovane_territory benchmarks openfoam/scripts tests
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build distributions
+        if: matrix.python-version == '3.12'
+        run: python -m build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t shadovane-safe-territory:ci .
+      - name: Smoke health endpoint
+        run: |
+          docker run -d --name shadovane-ci -p 127.0.0.1:8000:8000 shadovane-safe-territory:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs shadovane-ci
+          exit 1

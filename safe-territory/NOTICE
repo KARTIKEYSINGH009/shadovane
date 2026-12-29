@@ -1,0 +1,30 @@
+Shadovane Safe Territory
+Copyright (c) 2026 Kartikey Singh
+Licensed under the MIT License; see LICENSE.
+
+Dataset and research credits
+----------------------------
+This project is designed for the DrivAerNet++ dataset (NeurIPS 2024).
+The dataset itself is not included in this package. Per the AeroSurrogate
+repository notice, DrivAerNet++ is licensed CC BY-NC 4.0 for non-commercial
+research and education only. Verify the upstream dataset licence before any
+commercial use, redistribution, or hosted deployment using real data.
+
+Related projects
+----------------
+- Shadovane: https://github.com/KARTIKEYSINGH009/shadovane
+- AeroSurrogate: https://github.com/KARTIKEYSINGH009/aerosurrogate
+- Solveto: https://github.com/KARTIKEYSINGH009/solveto
+
+Third-party software
+--------------------
+OpenFOAM is a separate third-party CFD solver and is not bundled here.
+Install and license it separately from its upstream distribution.
+Python dependencies retain their own licences; see package metadata for
+NumPy, SciPy, scikit-learn, pandas, PyTorch, FastAPI, Pydantic, and Uvicorn.
+
+Honesty notice
+--------------
+ACCEPT means inside the calibrated surrogate trust region only. It is not
+CFD, wind-tunnel, or production-vehicle certification. Candidates remain
+cfd_verified=false until real solver output is parsed and checked.

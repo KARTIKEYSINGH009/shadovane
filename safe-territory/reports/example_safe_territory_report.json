@@ -1,0 +1,2965 @@
+{
+  "meta": {
+    "run_id": "sv-20261229-193225-8aa81c",
+    "timestamp_utc": "2026-12-29T19:32:25.388228+00:00",
+    "runtime_mode": "REAL_DRIVAERNET_CSV",
+    "dataset_source_note": "Loaded real DrivAerNet++ CSV (4051 usable designs) from /home/hatch/workspace/aerosurrogate/data/drivaer_merged_for_gemini.csv; average_cd target, wheel parsed from design_id, frontal_area excluded, provided split used, train-only normalization.",
+    "elapsed_ms": 11747.7,
+    "cfd_verified": false,
+    "links": {
+      "shadovane_repo": "https://github.com/KARTIKEYSINGH009/shadovane",
+      "aerosurrogate_repo": "https://github.com/KARTIKEYSINGH009/aerosurrogate",
+      "solveto_repo": "https://github.com/KARTIKEYSINGH009/solveto",
+      "shadovane_live": "https://shadovane.vercel.app",
+      "aerosurrogate_live": "https://aerosurrogate.vercel.app",
+      "solveto_live": "https://solveto-aero.vercel.app"
+    }
+  },
+  "target_cd": 0.22,
+  "body": "fastback",
+  "wheel": "WWC",
+  "hardpoints_physical": {
+    "a_car_length": 35.32773386632612,
+    "a_car_width": 43.64102094143692,
+    "a_car_roof_height": 14.591553729826385,
+    "a_car_green_house_angle": -23.493832575076592,
+    "d_winscreen_length": 0.08643175188968333,
+    "d_rear_window_length": 26.539315789240778,
+    "h_front_bumper_length": 17.249230401430033,
+    "g_trunklid_length": -0.025731400435819177
+  },
+  "hardpoints_norm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "datumdual": {
+    "floor": {
+      "trust_region_floor_cd": 0.202174695721041,
+      "raw_floor_cd": 0.202174695721041,
+      "conservative_floor_cd": 0.21087689041528235,
+      "body": "fastback",
+      "wheel": "WWC",
+      "empirical_local_min_cd": 0.2103139249269103,
+      "empirical_local_q05_cd": 0.21087689041528235,
+      "empirical_support_cd": 0.21087689041528235,
+      "empirical_k": 25,
+      "empirical_neighbor_count": 25,
+      "empirical_neighbor_max_hardpoint_distance": 2.1841426347621766,
+      "below_empirical_support": true,
+      "floor_caution": true,
+      "trust_region_student_cd": 0.20081475377082825,
+      "trust_region_disagreement": 0.0013599419502127452,
+      "trust_region_ood": 1.7906010119546778,
+      "trust_region_gate": "VERIFY_CFD",
+      "known_reference_floor_cd": 0.2055,
+      "below_known_reference_floor": true,
+      "gate_before_known_reference_floor_rule": "ACCEPT",
+      "gate_before_floor_caution_rule": "ACCEPT",
+      "certification_status": "not_certified",
+      "certification_note": "Raw floor Cd 0.20217 is below empirical local q05 support and below fastback WWC known reference 0.2055: floor_caution=true, labelled VERIFY_CFD (CFD-verify), not certified (certification_status=not_certified), until real CFD verifies it. Gate before floor-caution rule was ACCEPT. Empirical local support from k=25 nearest same body/wheel train cars by hardpoints: min 0.21031, q05 0.21088; conservative floor max(raw, q05) = 0.21088.",
+      "cfd_verified": false,
+      "unconstrained_floor_check": {
+        "student_cd": 0.10266944766044617,
+        "ensemble_cd": 0.22157185602437776,
+        "disagreement": 0.1189024083639316,
+        "ood": 6.680421606857842,
+        "gate": "REJECT"
+      },
+      "reward_hacking_caught": true
+    },
+    "target_reachable_in_trust_region": true,
+    "target_reachable_conservative": true,
+    "target_reachable_raw_floor": true,
+    "reachability_floor_cd": 0.21087689041528235,
+    "reachability_basis": "conservative_floor_cd = max(raw trust-region floor, empirical local q05 k=25)",
+    "hardpoint_drag_tax": [
+      {
+        "name": "a_car_roof_height",
+        "label": "Roof Height",
+        "unit": "mm",
+        "step_physical": 10.0,
+        "cd_per_step": -0.004565396183853173,
+        "cd_per_unit": -0.0004565396183853173,
+        "cd_per_1std": -0.019950465930771655,
+        "floor_plus": 0.20224972613850173,
+        "floor_minus": 0.21222495910388756,
+        "direction": "DRAG_RELIEF"
+      },
+      {
+        "name": "a_car_green_house_angle",
+        "label": "Greenhouse Angle",
+        "unit": "deg",
+        "step_physical": 1.0,
+        "cd_per_step": -0.00019304956923182602,
+        "cd_per_unit": -0.00019304956923182602,
+        "cd_per_1std": -0.019697373110453276,
+        "floor_plus": 0.20229737277335197,
+        "floor_minus": 0.2121460593285786,
+        "direction": "DRAG_RELIEF"
+      },
+      {
+        "name": "d_rear_window_length",
+        "label": "Rear Window Length",
+        "unit": "mm",
+        "step_physical": 15.0,
+        "cd_per_step": 0.0041788975223646775,
+        "cd_per_unit": 0.0002785931681576452,
+        "cd_per_1std": 0.019677521918298302,
+        "floor_plus": 0.21211244079684644,
+        "floor_minus": 0.20227367983769728,
+        "direction": "DRAG_PENALTY"
+      },
+      {
+        "name": "h_front_bumper_length",
+        "label": "Front Bumper Length",
+        "unit": "mm",
+        "step_physical": 15.0,
+        "cd_per_step": -0.002036660307842991,
+        "cd_per_unit": -0.0001357773538561994,
+        "cd_per_1std": -0.0033257446121157663,
+        "floor_plus": 0.20145146340003273,
+        "floor_minus": 0.2031143357060906,
+        "direction": "DRAG_RELIEF"
+      },
+      {
+        "name": "a_car_width",
+        "label": "Car Width",
+        "unit": "mm",
+        "step_physical": 10.0,
+        "cd_per_step": -0.00029908550731099084,
+        "cd_per_unit": -2.9908550731099084e-05,
+        "cd_per_1std": -0.0018000499750486787,
+        "floor_plus": 0.20182127051946308,
+        "floor_minus": 0.20272129550698742,
+        "direction": "DRAG_RELIEF"
+      },
+      {
+        "name": "a_car_length",
+        "label": "Car Length",
+        "unit": "mm",
+        "step_physical": 20.0,
+        "cd_per_step": -0.00042308964388488484,
+        "cd_per_unit": -2.115448219424424e-05,
+        "cd_per_1std": -0.0011625146783503792,
+        "floor_plus": 0.20203861158560785,
+        "floor_minus": 0.20261986892478304,
+        "direction": "DRAG_RELIEF"
+      },
+      {
+        "name": "g_trunklid_length",
+        "label": "Trunklid Length",
+        "unit": "mm",
+        "step_physical": 15.0,
+        "cd_per_step": -0.000736922288378026,
+        "cd_per_unit": -4.912815255853507e-05,
+        "cd_per_1std": -0.0010157133516357497,
+        "floor_plus": 0.20202455078666104,
+        "floor_minus": 0.20253240746247891,
+        "direction": "DRAG_RELIEF"
+      },
+      {
+        "name": "d_winscreen_length",
+        "label": "Windscreen Length",
+        "unit": "mm",
+        "step_physical": 15.0,
+        "cd_per_step": 0.00033092478809059215,
+        "cd_per_unit": 2.206165253937281e-05,
+        "cd_per_1std": 0.00063755769633983,
+        "floor_plus": 0.20239213214037297,
+        "floor_minus": 0.20207335329220305,
+        "direction": "DRAG_PENALTY"
+      }
+    ]
+  },
+  "generation": {
+    "n": 500,
+    "student_median_abs_error": 0.0008164197206497192,
+    "student_best_abs_error": 2.6214122772205695e-06,
+    "ensemble_median_abs_error": 0.0010865200098952865,
+    "ensemble_best_abs_error": 5.942615866671996e-06,
+    "ensemble_mean_cd": 0.2186719999421506
+  },
+  "trust": {
+    "teacher_backend": "HistGBDT",
+    "teacher_recipe": "aerosurrogate_pooled_exact",
+    "teacher_metrics": {
+      "val": {
+        "n": 555,
+        "r2": 0.9027624724232011,
+        "mae": 0.00548096509148255,
+        "bias": -4.358396947568011e-07
+      },
+      "test": {
+        "n": 559,
+        "r2": 0.9159616360983522,
+        "mae": 0.005248630398832793,
+        "bias": 4.5963845233155914e-05
+      },
+      "blend_weights": [
+        0.48308720418721657,
+        0.1278086946451722,
+        0.3891041011676112
+      ],
+      "model_names": [
+        "Model_A_SplinePolyRidge",
+        "Model_B_PrunedSVR",
+        "Model_C_PooledGBDT"
+      ]
+    },
+    "student_metrics": {
+      "vs_teacher_val_mae": 0.0012765659216906987,
+      "vs_teacher_test_mae": 0.0012136958662778443,
+      "vs_true_test_r2": 0.9157678723343148,
+      "vs_true_test_mae": 0.005231773425445754
+    },
+    "conformal": {
+      "calibration_split": "val",
+      "q90_half_width": 0.011374314262099117,
+      "q95_half_width": 0.013566534403425534,
+      "interval_width_90": 0.022748628524198233,
+      "interval_width_95": 0.02713306880685107,
+      "test_coverage_90": 0.9159212880143113,
+      "test_coverage_95": 0.9499105545617174
+    },
+    "thresholds": {
+      "disagreement_accept": 0.0020280183152865624,
+      "disagreement_verify": 0.0033820118637098236,
+      "ood_accept": 1.800255613438309,
+      "ood_verify": 2.128457173509662,
+      "calibration": "val split q80 accept / q95 reject on both disagreement and 5-NN OOD"
+    },
+    "heldout_test": {
+      "gate_counts": {
+        "ACCEPT": 391,
+        "VERIFY_CFD": 119,
+        "REJECT": 49
+      },
+      "teacher_mae_by_gate": {
+        "ACCEPT": 0.0053709424509609935,
+        "VERIFY_CFD": 0.004872524125898231,
+        "REJECT": 0.005186031094691708
+      }
+    },
+    "generated": {
+      "gate_counts": {
+        "ACCEPT": 17,
+        "VERIFY_CFD": 463,
+        "REJECT": 20
+      },
+      "disagreement": {
+        "min": 9.072316656366652e-06,
+        "p25": 0.0005963820530810598,
+        "median": 0.0011189411457401266,
+        "p75": 0.0017234053318900544,
+        "p95": 0.002590781104922493,
+        "max": 0.007524759317754093,
+        "mean": 0.0012453951040984129
+      },
+      "ood": {
+        "min": 1.6046146124934908,
+        "p25": 1.9076659438430297,
+        "median": 1.9672656959266424,
+        "p75": 2.008804295713453,
+        "p95": 2.063515685659364,
+        "max": 2.3155708941560222,
+        "mean": 1.955749688541386
+      },
+      "ensemble_cd": {
+        "min": 0.19975590720513048,
+        "p25": 0.218602928538179,
+        "median": 0.21927908995608553,
+        "p75": 0.22028612505320072,
+        "p95": 0.2226289120378072,
+        "max": 0.22911962835389804,
+        "mean": 0.2186719999421506
+      }
+    }
+  },
+  "top_candidates": [
+    {
+      "index": 499,
+      "ensemble_cd": 0.21897145274045204,
+      "student_cd": 0.22081825137138367,
+      "target_error_ensemble": 0.0010285472595479572,
+      "disagreement": 0.0018467986309316231,
+      "conformal_90": [
+        0.20759713847835293,
+        0.23034576700255116
+      ],
+      "conformal_95": [
+        0.2054049183370265,
+        0.23253798714387758
+      ],
+      "margin_survival": 1.0,
+      "perturbation_cd_std": 0.0008476219909006997,
+      "perturbation_cd_p95_degradation": 0.0012365815724753315,
+      "worst_case_cd": 0.2206456528626189,
+      "ood_distance": 1.7865849698130811,
+      "margin_score": 0.8560312503524937,
+      "stability_score": 0.9043097612982818,
+      "perturbation_mean_degradation": 0.0003301381828391961,
+      "family_survival": {
+        "aero_tolerance": 1.0,
+        "hardpoint_tolerance": 1.0,
+        "panel_gap_flushness": 1.0,
+        "operating_pitch_ride_proxy": 1.0,
+        "rear_separation_proxy": 1.0,
+        "dirt_damage_proxy": 1.0
+      },
+      "gate": "ACCEPT",
+      "gate_reason": "Inside surrogate trust region only (disagreement 0.00185 <= 0.00203, OOD 1.787 <= 1.800). Not CFD-verified.",
+      "cfd_verified": false,
+      "aero_norm": [
+        0.2603810131549835,
+        -0.9603440761566162,
+        0.5033326745033264,
+        -0.4317758083343506,
+        -0.9115697145462036,
+        -0.9275718927383423,
+        -0.4410310983657837,
+        0.5147845149040222,
+        0.5943124294281006,
+        -0.6680210828781128,
+        -0.5090561509132385,
+        1.2201533317565918,
+        0.8270573616027832,
+        -0.5667561888694763,
+        0.9492989182472229
+      ],
+      "aero_physical": {
+        "b_ramp_angle": 5.1610863427292335,
+        "b_diffusor_angle": -3.0009280142028754,
+        "b_trunklid_angle": 9.928086618962965,
+        "c_side_mirrors_rotation": -5.045226786697925,
+        "d_rear_window_inclination": -0.7978173085800371,
+        "d_winscreen_inclination": -0.8244345475594221,
+        "c_side_mirrors_translate_x": 1.1121712042973173,
+        "c_side_mirrors_translate_z": 4.794452794384931,
+        "e_a_b_c_pillar_thickness": -1.6182356625540089,
+        "g_trunklid_curvature": -0.037181274190313696,
+        "h_front_bumper_curvature": 0.08855259717582772,
+        "f_door_handles_thickness": 22.47392819776941,
+        "f_door_handles_z_position": 14.496653611927037,
+        "e_fenders_arch_offset": 1.509274709011999,
+        "f_door_handles_x_position": 28.373054006083787
+      },
+      "rank": 1,
+      "geometry_checks": {
+        "vertex_count": 770,
+        "triangle_count": 1536,
+        "edge_count": 2304,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "winding_inconsistencies": 0,
+        "euler_characteristic": 2,
+        "is_watertight": true,
+        "is_manifold": true,
+        "signed_volume_m3": 6.25093,
+        "self_intersection_pairs": 0,
+        "dimensions_m": {
+          "length": 4.6473,
+          "width": 1.8036,
+          "height": 1.4326,
+          "ground_clearance": 0.1267,
+          "frontal_area_est_m2": 1.9785
+        },
+        "hardpoint_errors_mm": {
+          "length_error_mm": 0.0,
+          "width_error_mm": 0.0,
+          "height_error_mm": 0.0
+        },
+        "dimensions_pass": true,
+        "all_checks_pass": true,
+        "honest_geometry_note": "Parametric watertight car-shell mesh generated from 23 parameters for dimension checks and OpenFOAM pipeline testing. Not a true DrivAerNet++ baseline FFD CAD morph and not Class-A production surfacing; omits rotating wheels and suspension hardware.",
+        "mapping_mode": "real_drivaer_delta",
+        "params_used": [
+          "a_car_length",
+          "a_car_width",
+          "a_car_roof_height",
+          "a_car_green_house_angle",
+          "d_winscreen_length",
+          "d_rear_window_length",
+          "h_front_bumper_length",
+          "g_trunklid_length",
+          "b_ramp_angle",
+          "b_diffusor_angle",
+          "b_trunklid_angle",
+          "c_side_mirrors_rotation",
+          "d_rear_window_inclination",
+          "d_winscreen_inclination",
+          "c_side_mirrors_translate_x",
+          "c_side_mirrors_translate_z",
+          "e_a_b_c_pillar_thickness",
+          "g_trunklid_curvature",
+          "h_front_bumper_curvature",
+          "f_door_handles_thickness",
+          "f_door_handles_z_position",
+          "e_fenders_arch_offset",
+          "f_door_handles_x_position"
+        ],
+        "clipped_params": [],
+        "mapped_dimensions": {
+          "length_m": 4.647327733866327,
+          "width_m": 1.8036410209414369,
+          "height_m": 1.4325915537298264,
+          "greenhouse_angle_deg": 18.5,
+          "windscreen_length_m": 1.1200864317518897,
+          "rear_window_length_m": 0.9465393157892408,
+          "front_bumper_length_m": 0.90224923040143,
+          "trunklid_length_m": 0.4899742685995642,
+          "diffuser_angle_deg": 6.315562617778778,
+          "rear_slant_deg": 14.966506397724151,
+          "windscreen_rake_deg": 56.4752268075943
+        },
+        "mapping_assumptions": "Real values are DrivAer morphing deltas. Length/width/roof/windscreen/rear-window/bumper/trunklid deltas are added in mm to documented baseline dimensions (4612/1760/1418/1120/920/885/490 mm). Greenhouse and aero effects use train-standardized z-scores with documented mm/deg-per-std scales because raw greenhouse scale is not a plain degree value in the CSV. Every one of the 23 real parameters changes the shell; bounded tanh shape safeguards prevent invalid lofts at extremes but input values are never clipped. Parametric shell only, not a DrivAer mesh morph or Class-A CAD."
+      }
+    },
+    {
+      "index": 333,
+      "ensemble_cd": 0.2204190124555904,
+      "student_cd": 0.21955575048923492,
+      "target_error_ensemble": 0.00041901245559039513,
+      "disagreement": 0.0008632619663554719,
+      "conformal_90": [
+        0.20904469819349128,
+        0.2317933267176895
+      ],
+      "conformal_95": [
+        0.20685247805216486,
+        0.23398554685901593
+      ],
+      "margin_survival": 1.0,
+      "perturbation_cd_std": 0.00095813841241031,
+      "perturbation_cd_p95_degradation": 0.0017779550798004626,
+      "worst_case_cd": 0.2229989134561683,
+      "ood_distance": 1.7555073970346848,
+      "margin_score": 0.8372578934262085,
+      "stability_score": 0.870132753739512,
+      "perturbation_mean_degradation": 0.000529482510313301,
+      "family_survival": {
+        "aero_tolerance": 1.0,
+        "hardpoint_tolerance": 1.0,
+        "panel_gap_flushness": 1.0,
+        "operating_pitch_ride_proxy": 1.0,
+        "rear_separation_proxy": 1.0,
+        "dirt_damage_proxy": 1.0
+      },
+      "gate": "ACCEPT",
+      "gate_reason": "Inside surrogate trust region only (disagreement 0.00086 <= 0.00203, OOD 1.756 <= 1.800). Not CFD-verified.",
+      "cfd_verified": false,
+      "aero_norm": [
+        -0.20573017001152039,
+        -0.08606529980897903,
+        -0.5939429402351379,
+        0.03571447357535362,
+        -0.41388195753097534,
+        0.02876192331314087,
+        0.037547897547483444,
+        -0.4996044933795929,
+        0.9126642346382141,
+        -0.1294974684715271,
+        0.7242282629013062,
+        -0.47489023208618164,
+        0.10762427002191544,
+        -0.9033616185188293,
+        0.24479427933692932
+      ],
+      "aero_physical": {
+        "b_ramp_angle": 2.0927727863981884,
+        "b_diffusor_angle": 2.8449280537647565,
+        "b_trunklid_angle": 1.1160240274947784,
+        "c_side_mirrors_rotation": 0.36879306450624977,
+        "d_rear_window_inclination": -0.18259697170657074,
+        "d_winscreen_inclination": 0.36402015721011954,
+        "c_side_mirrors_translate_x": 5.230298930802625,
+        "c_side_mirrors_translate_z": 0.40400996359666097,
+        "e_a_b_c_pillar_thickness": 0.2220952222278818,
+        "g_trunklid_curvature": 0.1509202249566122,
+        "h_front_bumper_curvature": 0.5897702956427209,
+        "f_door_handles_thickness": -1.969318574021436,
+        "f_door_handles_z_position": 2.129576864508489,
+        "e_fenders_arch_offset": -6.218363814775852,
+        "f_door_handles_x_position": 7.7950126282995695
+      },
+      "rank": 2,
+      "geometry_checks": {
+        "vertex_count": 770,
+        "triangle_count": 1536,
+        "edge_count": 2304,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "winding_inconsistencies": 0,
+        "euler_characteristic": 2,
+        "is_watertight": true,
+        "is_manifold": true,
+        "signed_volume_m3": 6.42341,
+        "self_intersection_pairs": 0,
+        "dimensions_m": {
+          "length": 4.6473,
+          "width": 1.8036,
+          "height": 1.4326,
+          "ground_clearance": 0.1254,
+          "frontal_area_est_m2": 1.9805
+        },
+        "hardpoint_errors_mm": {
+          "length_error_mm": 0.0,
+          "width_error_mm": 0.0,
+          "height_error_mm": 0.0
+        },
+        "dimensions_pass": true,
+        "all_checks_pass": true,
+        "honest_geometry_note": "Parametric watertight car-shell mesh generated from 23 parameters for dimension checks and OpenFOAM pipeline testing. Not a true DrivAerNet++ baseline FFD CAD morph and not Class-A production surfacing; omits rotating wheels and suspension hardware.",
+        "mapping_mode": "real_drivaer_delta",
+        "params_used": [
+          "a_car_length",
+          "a_car_width",
+          "a_car_roof_height",
+          "a_car_green_house_angle",
+          "d_winscreen_length",
+          "d_rear_window_length",
+          "h_front_bumper_length",
+          "g_trunklid_length",
+          "b_ramp_angle",
+          "b_diffusor_angle",
+          "b_trunklid_angle",
+          "c_side_mirrors_rotation",
+          "d_rear_window_inclination",
+          "d_winscreen_inclination",
+          "c_side_mirrors_translate_x",
+          "c_side_mirrors_translate_z",
+          "e_a_b_c_pillar_thickness",
+          "g_trunklid_curvature",
+          "h_front_bumper_curvature",
+          "f_door_handles_thickness",
+          "f_door_handles_z_position",
+          "e_fenders_arch_offset",
+          "f_door_handles_x_position"
+        ],
+        "clipped_params": [],
+        "mapped_dimensions": {
+          "length_m": 4.647327733866327,
+          "width_m": 1.8036410209414369,
+          "height_m": 1.4325915537298264,
+          "greenhouse_angle_deg": 18.5,
+          "windscreen_length_m": 1.1200864317518897,
+          "rear_window_length_m": 0.9465393157892408,
+          "front_bumper_length_m": 0.90224923040143,
+          "trunklid_length_m": 0.4899742685995642,
+          "diffuser_angle_deg": 8.029354016482829,
+          "rear_slant_deg": 13.44833800792694,
+          "windscreen_rake_deg": 60.109295308589935
+        },
+        "mapping_assumptions": "Real values are DrivAer morphing deltas. Length/width/roof/windscreen/rear-window/bumper/trunklid deltas are added in mm to documented baseline dimensions (4612/1760/1418/1120/920/885/490 mm). Greenhouse and aero effects use train-standardized z-scores with documented mm/deg-per-std scales because raw greenhouse scale is not a plain degree value in the CSV. Every one of the 23 real parameters changes the shell; bounded tanh shape safeguards prevent invalid lofts at extremes but input values are never clipped. Parametric shell only, not a DrivAer mesh morph or Class-A CAD."
+      }
+    },
+    {
+      "index": 447,
+      "ensemble_cd": 0.21812631202256927,
+      "student_cd": 0.21883639693260193,
+      "target_error_ensemble": 0.0018736879774307325,
+      "disagreement": 0.0007100849100326601,
+      "conformal_90": [
+        0.20675199776047015,
+        0.22950062628466839
+      ],
+      "conformal_95": [
+        0.20455977761914373,
+        0.2316928464259948
+      ],
+      "margin_survival": 1.0,
+      "perturbation_cd_std": 0.0007379009629252362,
+      "perturbation_cd_p95_degradation": 0.001284829489743497,
+      "worst_case_cd": 0.22025797297097188,
+      "ood_distance": 1.7877101543469147,
+      "margin_score": 0.8482625996995251,
+      "stability_score": 0.9078472235819361,
+      "perturbation_mean_degradation": 0.0002919180862859163,
+      "family_survival": {
+        "aero_tolerance": 1.0,
+        "hardpoint_tolerance": 1.0,
+        "panel_gap_flushness": 1.0,
+        "operating_pitch_ride_proxy": 1.0,
+        "rear_separation_proxy": 1.0,
+        "dirt_damage_proxy": 1.0
+      },
+      "gate": "ACCEPT",
+      "gate_reason": "Inside surrogate trust region only (disagreement 0.00071 <= 0.00203, OOD 1.788 <= 1.800). Not CFD-verified.",
+      "cfd_verified": false,
+      "aero_norm": [
+        0.37616145610809326,
+        -0.5430890321731567,
+        0.561037003993988,
+        -1.2449675798416138,
+        -0.9209027886390686,
+        -0.9848911166191101,
+        0.06662812829017639,
+        0.20148131251335144,
+        0.5510386824607849,
+        0.140633687376976,
+        0.6778035759925842,
+        -0.9761229753494263,
+        -0.9378784894943237,
+        -0.8309057354927063,
+        0.010506954044103622
+      ],
+      "aero_physical": {
+        "b_ramp_angle": 5.923245062581568,
+        "b_diffusor_angle": -0.21095644363496557,
+        "b_trunklid_angle": 10.39150178689378,
+        "c_side_mirrors_rotation": -14.462826604583727,
+        "d_rear_window_inclination": -0.8093544559310453,
+        "d_winscreen_inclination": -0.8956662661826291,
+        "c_side_mirrors_translate_x": 5.480531610333673,
+        "c_side_mirrors_translate_z": 3.4384248923016933,
+        "e_a_b_c_pillar_thickness": -1.868392915444805,
+        "g_trunklid_curvature": 0.2452746302641428,
+        "h_front_bumper_curvature": 0.5709028920950954,
+        "f_door_handles_thickness": -9.197307219876443,
+        "f_door_handles_z_position": -15.842647401911476,
+        "e_fenders_arch_offset": -4.5549537101586886,
+        "f_door_handles_x_position": 0.9516591457399587
+      },
+      "rank": 3,
+      "geometry_checks": {
+        "vertex_count": 770,
+        "triangle_count": 1536,
+        "edge_count": 2304,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "winding_inconsistencies": 0,
+        "euler_characteristic": 2,
+        "is_watertight": true,
+        "is_manifold": true,
+        "signed_volume_m3": 6.34466,
+        "self_intersection_pairs": 0,
+        "dimensions_m": {
+          "length": 4.6473,
+          "width": 1.8036,
+          "height": 1.4326,
+          "ground_clearance": 0.1272,
+          "frontal_area_est_m2": 1.9778
+        },
+        "hardpoint_errors_mm": {
+          "length_error_mm": 0.0,
+          "width_error_mm": 0.0,
+          "height_error_mm": 0.0
+        },
+        "dimensions_pass": true,
+        "all_checks_pass": true,
+        "honest_geometry_note": "Parametric watertight car-shell mesh generated from 23 parameters for dimension checks and OpenFOAM pipeline testing. Not a true DrivAerNet++ baseline FFD CAD morph and not Class-A production surfacing; omits rotating wheels and suspension hardware.",
+        "mapping_mode": "real_drivaer_delta",
+        "params_used": [
+          "a_car_length",
+          "a_car_width",
+          "a_car_roof_height",
+          "a_car_green_house_angle",
+          "d_winscreen_length",
+          "d_rear_window_length",
+          "h_front_bumper_length",
+          "g_trunklid_length",
+          "b_ramp_angle",
+          "b_diffusor_angle",
+          "b_trunklid_angle",
+          "c_side_mirrors_rotation",
+          "d_rear_window_inclination",
+          "d_winscreen_inclination",
+          "c_side_mirrors_translate_x",
+          "c_side_mirrors_translate_z",
+          "e_a_b_c_pillar_thickness",
+          "g_trunklid_curvature",
+          "h_front_bumper_curvature",
+          "f_door_handles_thickness",
+          "f_door_handles_z_position",
+          "e_fenders_arch_offset",
+          "f_door_handles_x_position"
+        ],
+        "clipped_params": [],
+        "mapped_dimensions": {
+          "length_m": 4.647327733866327,
+          "width_m": 1.8036410209414369,
+          "height_m": 1.4325915537298264,
+          "greenhouse_angle_deg": 18.5,
+          "windscreen_length_m": 1.1200864317518897,
+          "rear_window_length_m": 0.9465393157892408,
+          "front_bumper_length_m": 0.90224923040143,
+          "trunklid_length_m": 0.4899742685995642,
+          "diffuser_angle_deg": 7.539362263679504,
+          "rear_slant_deg": 15.076656389236451,
+          "windscreen_rake_deg": 56.257413756847384
+        },
+        "mapping_assumptions": "Real values are DrivAer morphing deltas. Length/width/roof/windscreen/rear-window/bumper/trunklid deltas are added in mm to documented baseline dimensions (4612/1760/1418/1120/920/885/490 mm). Greenhouse and aero effects use train-standardized z-scores with documented mm/deg-per-std scales because raw greenhouse scale is not a plain degree value in the CSV. Every one of the 23 real parameters changes the shell; bounded tanh shape safeguards prevent invalid lofts at extremes but input values are never clipped. Parametric shell only, not a DrivAer mesh morph or Class-A CAD."
+      }
+    },
+    {
+      "index": 32,
+      "ensemble_cd": 0.21894312732153826,
+      "student_cd": 0.22008521854877472,
+      "target_error_ensemble": 0.0010568726784617455,
+      "disagreement": 0.0011420912272364636,
+      "conformal_90": [
+        0.20756881305943914,
+        0.23031744158363737
+      ],
+      "conformal_95": [
+        0.20537659291811272,
+        0.2325096617249638
+      ],
+      "margin_survival": 1.0,
+      "perturbation_cd_std": 0.000818762908338807,
+      "perturbation_cd_p95_degradation": 0.0014412804985686548,
+      "worst_case_cd": 0.22134673998241516,
+      "ood_distance": 1.7761171306741732,
+      "margin_score": 0.848355391349289,
+      "stability_score": 0.8947579314029136,
+      "perturbation_mean_degradation": 0.00038626947806277005,
+      "family_survival": {
+        "aero_tolerance": 1.0,
+        "hardpoint_tolerance": 1.0,
+        "panel_gap_flushness": 1.0,
+        "operating_pitch_ride_proxy": 1.0,
+        "rear_separation_proxy": 1.0,
+        "dirt_damage_proxy": 1.0
+      },
+      "gate": "ACCEPT",
+      "gate_reason": "Inside surrogate trust region only (disagreement 0.00114 <= 0.00203, OOD 1.776 <= 1.800). Not CFD-verified.",
+      "cfd_verified": false,
+      "aero_norm": [
+        0.26853126287460327,
+        -0.5871648788452148,
+        -0.23151208460330963,
+        -0.24640509486198425,
+        -0.819442868232727,
+        -0.1909959763288498,
+        -0.5677754282951355,
+        -0.6743320822715759,
+        0.5835939645767212,
+        -0.7906344532966614,
+        -0.2951962351799011,
+        0.44955873489379883,
+        0.21142438054084778,
+        -0.7285038828849792,
+        0.20288267731666565
+      ],
+      "aero_physical": {
+        "b_ramp_angle": 5.2147377516748525,
+        "b_diffusor_angle": -0.5056691401904736,
+        "b_trunklid_angle": 4.026654084345422,
+        "c_side_mirrors_rotation": -2.8984426472040523,
+        "d_rear_window_inclination": -0.6839340381456132,
+        "d_winscreen_inclination": 0.0909227247485902,
+        "c_side_mirrors_translate_x": 0.021548039226376936,
+        "c_side_mirrors_translate_z": -0.3522398416824233,
+        "e_a_b_c_pillar_thickness": -1.6801970574027791,
+        "g_trunklid_curvature": -0.0800090317374009,
+        "h_front_bumper_curvature": 0.17546715926507656,
+        "f_door_handles_thickness": 11.361627432222193,
+        "f_door_handles_z_position": 3.9139039245237273,
+        "e_fenders_arch_offset": -2.204057285394981,
+        "f_door_handles_x_position": 6.5708068062964164
+      },
+      "rank": 4,
+      "geometry_checks": {
+        "vertex_count": 770,
+        "triangle_count": 1536,
+        "edge_count": 2304,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "winding_inconsistencies": 0,
+        "euler_characteristic": 2,
+        "is_watertight": true,
+        "is_manifold": true,
+        "signed_volume_m3": 6.31871,
+        "self_intersection_pairs": 0,
+        "dimensions_m": {
+          "length": 4.6473,
+          "width": 1.8036,
+          "height": 1.4326,
+          "ground_clearance": 0.127,
+          "frontal_area_est_m2": 1.9781
+        },
+        "hardpoint_errors_mm": {
+          "length_error_mm": 0.0,
+          "width_error_mm": 0.0,
+          "height_error_mm": 0.0
+        },
+        "dimensions_pass": true,
+        "all_checks_pass": true,
+        "honest_geometry_note": "Parametric watertight car-shell mesh generated from 23 parameters for dimension checks and OpenFOAM pipeline testing. Not a true DrivAerNet++ baseline FFD CAD morph and not Class-A production surfacing; omits rotating wheels and suspension hardware.",
+        "mapping_mode": "real_drivaer_delta",
+        "params_used": [
+          "a_car_length",
+          "a_car_width",
+          "a_car_roof_height",
+          "a_car_green_house_angle",
+          "d_winscreen_length",
+          "d_rear_window_length",
+          "h_front_bumper_length",
+          "g_trunklid_length",
+          "b_ramp_angle",
+          "b_diffusor_angle",
+          "b_trunklid_angle",
+          "c_side_mirrors_rotation",
+          "d_rear_window_inclination",
+          "d_winscreen_inclination",
+          "c_side_mirrors_translate_x",
+          "c_side_mirrors_translate_z",
+          "e_a_b_c_pillar_thickness",
+          "g_trunklid_curvature",
+          "h_front_bumper_curvature",
+          "f_door_handles_thickness",
+          "f_door_handles_z_position",
+          "e_fenders_arch_offset",
+          "f_door_handles_x_position"
+        ],
+        "clipped_params": [],
+        "mapped_dimensions": {
+          "length_m": 4.647327733866327,
+          "width_m": 1.8036410209414369,
+          "height_m": 1.4325915537298264,
+          "greenhouse_angle_deg": 18.5,
+          "windscreen_length_m": 1.1200864317518897,
+          "rear_window_length_m": 0.9465393157892408,
+          "front_bumper_length_m": 0.90224923040143,
+          "trunklid_length_m": 0.4899742685995642,
+          "diffuser_angle_deg": 7.295608830451965,
+          "rear_slant_deg": 13.51567625105381,
+          "windscreen_rake_deg": 59.27421528995037
+        },
+        "mapping_assumptions": "Real values are DrivAer morphing deltas. Length/width/roof/windscreen/rear-window/bumper/trunklid deltas are added in mm to documented baseline dimensions (4612/1760/1418/1120/920/885/490 mm). Greenhouse and aero effects use train-standardized z-scores with documented mm/deg-per-std scales because raw greenhouse scale is not a plain degree value in the CSV. Every one of the 23 real parameters changes the shell; bounded tanh shape safeguards prevent invalid lofts at extremes but input values are never clipped. Parametric shell only, not a DrivAer mesh morph or Class-A CAD."
+      }
+    },
+    {
+      "index": 355,
+      "ensemble_cd": 0.22102688225504385,
+      "student_cd": 0.21917220950126648,
+      "target_error_ensemble": 0.0010268822550438539,
+      "disagreement": 0.0018546727537773755,
+      "conformal_90": [
+        0.20965256799294474,
+        0.23240119651714297
+      ],
+      "conformal_95": [
+        0.20746034785161832,
+        0.2345934166584694
+      ],
+      "margin_survival": 1.0,
+      "perturbation_cd_std": 0.0009212144404939385,
+      "perturbation_cd_p95_degradation": 0.0017881428643559197,
+      "worst_case_cd": 0.2231011044005381,
+      "ood_distance": 1.7217093815921085,
+      "margin_score": 0.8311569823159923,
+      "stability_score": 0.8707144024045388,
+      "perturbation_mean_degradation": 0.0005395760905451136,
+      "family_survival": {
+        "aero_tolerance": 1.0,
+        "hardpoint_tolerance": 1.0,
+        "panel_gap_flushness": 1.0,
+        "operating_pitch_ride_proxy": 1.0,
+        "rear_separation_proxy": 1.0,
+        "dirt_damage_proxy": 1.0
+      },
+      "gate": "ACCEPT",
+      "gate_reason": "Inside surrogate trust region only (disagreement 0.00185 <= 0.00203, OOD 1.722 <= 1.800). Not CFD-verified.",
+      "cfd_verified": false,
+      "aero_norm": [
+        0.7524719834327698,
+        0.020177394151687622,
+        -1.199020504951477,
+        -0.5552112460136414,
+        -0.822803795337677,
+        0.37659794092178345,
+        0.21598009765148163,
+        -1.6352965831756592,
+        0.498981237411499,
+        -0.37932687997817993,
+        -0.22545389831066132,
+        -0.4059867858886719,
+        0.23375658690929413,
+        -1.2066439390182495,
+        0.04146783798933029
+      ],
+      "aero_physical": {
+        "b_ramp_angle": 8.400419466629131,
+        "b_diffusor_angle": 3.5553187368850714,
+        "b_trunklid_angle": -3.743266839225522,
+        "c_side_mirrors_rotation": -6.474736523687142,
+        "d_rear_window_inclination": -0.688088672605812,
+        "d_winscreen_inclination": 0.7962827674795008,
+        "c_side_mirrors_translate_x": 6.765691409002372,
+        "c_side_mirrors_translate_z": -4.5114525985075105,
+        "e_a_b_c_pillar_thickness": -2.169327046613958,
+        "g_trunklid_curvature": 0.06365703801692918,
+        "h_front_bumper_curvature": 0.20381106208241942,
+        "f_door_handles_thickness": -0.9757016695601131,
+        "f_door_handles_z_position": 4.297795231901436,
+        "e_fenders_arch_offset": -13.180985142413121,
+        "f_door_handles_x_position": 1.8560028728488658
+      },
+      "rank": 5,
+      "geometry_checks": {
+        "vertex_count": 770,
+        "triangle_count": 1536,
+        "edge_count": 2304,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "winding_inconsistencies": 0,
+        "euler_characteristic": 2,
+        "is_watertight": true,
+        "is_manifold": true,
+        "signed_volume_m3": 6.35033,
+        "self_intersection_pairs": 0,
+        "dimensions_m": {
+          "length": 4.6473,
+          "width": 1.8036,
+          "height": 1.4326,
+          "ground_clearance": 0.1278,
+          "frontal_area_est_m2": 1.9768
+        },
+        "hardpoint_errors_mm": {
+          "length_error_mm": 0.0,
+          "width_error_mm": 0.0,
+          "height_error_mm": 0.0
+        },
+        "dimensions_pass": true,
+        "all_checks_pass": true,
+        "honest_geometry_note": "Parametric watertight car-shell mesh generated from 23 parameters for dimension checks and OpenFOAM pipeline testing. Not a true DrivAerNet++ baseline FFD CAD morph and not Class-A production surfacing; omits rotating wheels and suspension hardware.",
+        "mapping_mode": "real_drivaer_delta",
+        "params_used": [
+          "a_car_length",
+          "a_car_width",
+          "a_car_roof_height",
+          "a_car_green_house_angle",
+          "d_winscreen_length",
+          "d_rear_window_length",
+          "h_front_bumper_length",
+          "g_trunklid_length",
+          "b_ramp_angle",
+          "b_diffusor_angle",
+          "b_trunklid_angle",
+          "c_side_mirrors_rotation",
+          "d_rear_window_inclination",
+          "d_winscreen_inclination",
+          "c_side_mirrors_translate_x",
+          "c_side_mirrors_translate_z",
+          "e_a_b_c_pillar_thickness",
+          "g_trunklid_curvature",
+          "h_front_bumper_curvature",
+          "f_door_handles_thickness",
+          "f_door_handles_z_position",
+          "e_fenders_arch_offset",
+          "f_door_handles_x_position"
+        ],
+        "clipped_params": [],
+        "mapped_dimensions": {
+          "length_m": 4.647327733866327,
+          "width_m": 1.8036410209414369,
+          "height_m": 1.4325915537298264,
+          "greenhouse_angle_deg": 18.5,
+          "windscreen_length_m": 1.1200864317518897,
+          "rear_window_length_m": 0.9465393157892408,
+          "front_bumper_length_m": 0.90224923040143,
+          "trunklid_length_m": 0.4899742685995642,
+          "diffuser_angle_deg": 9.455427604913712,
+          "rear_slant_deg": 11.381108057498933,
+          "windscreen_rake_deg": 61.43107217550278
+        },
+        "mapping_assumptions": "Real values are DrivAer morphing deltas. Length/width/roof/windscreen/rear-window/bumper/trunklid deltas are added in mm to documented baseline dimensions (4612/1760/1418/1120/920/885/490 mm). Greenhouse and aero effects use train-standardized z-scores with documented mm/deg-per-std scales because raw greenhouse scale is not a plain degree value in the CSV. Every one of the 23 real parameters changes the shell; bounded tanh shape safeguards prevent invalid lofts at extremes but input values are never clipped. Parametric shell only, not a DrivAer mesh morph or Class-A CAD."
+      }
+    },
+    {
+      "index": 485,
+      "ensemble_cd": 0.22150009323230097,
+      "student_cd": 0.219827800989151,
+      "target_error_ensemble": 0.0015000932323009641,
+      "disagreement": 0.0016722922431499643,
+      "conformal_90": [
+        0.21012577897020185,
+        0.23287440749440008
+      ],
+      "conformal_95": [
+        0.20793355882887543,
+        0.2350666276357265
+      ],
+      "margin_survival": 0.9895833333333334,
+      "perturbation_cd_std": 0.0008442427305919555,
+      "perturbation_cd_p95_degradation": 0.0013205810368087934,
+      "worst_case_cd": 0.22489038096808625,
+      "ood_distance": 1.6837644186959724,
+      "margin_score": 0.8459062476526578,
+      "stability_score": 0.8950964253184622,
+      "perturbation_mean_degradation": 0.0003608736644615023,
+      "family_survival": {
+        "aero_tolerance": 1.0,
+        "hardpoint_tolerance": 1.0,
+        "panel_gap_flushness": 1.0,
+        "operating_pitch_ride_proxy": 1.0,
+        "rear_separation_proxy": 0.9375,
+        "dirt_damage_proxy": 1.0
+      },
+      "gate": "ACCEPT",
+      "gate_reason": "Inside surrogate trust region only (disagreement 0.00167 <= 0.00203, OOD 1.684 <= 1.800). Not CFD-verified.",
+      "cfd_verified": false,
+      "aero_norm": [
+        -0.36865124106407166,
+        0.13242565095424652,
+        -0.8791751861572266,
+        0.05524376779794693,
+        -0.8314950466156006,
+        -0.4646015465259552,
+        0.7325247526168823,
+        -1.0210875272750854,
+        0.9540060758590698,
+        -0.14802782237529755,
+        0.1608138382434845,
+        0.24431832134723663,
+        0.39206913113594055,
+        -1.0776039361953735,
+        1.420678973197937
+      ],
+      "aero_physical": {
+        "b_ramp_angle": 1.0202970574819283,
+        "b_diffusor_angle": 4.305865554330758,
+        "b_trunklid_angle": -1.1746351017246202,
+        "c_side_mirrors_rotation": 0.594962443191964,
+        "d_rear_window_inclination": -0.698832426020852,
+        "d_winscreen_inclination": -0.24909225923938372,
+        "c_side_mirrors_translate_x": 11.21051009882353,
+        "c_side_mirrors_translate_z": -1.8530545637666367,
+        "e_a_b_c_pillar_thickness": 0.46108449757461667,
+        "g_trunklid_curvature": 0.14444773748201337,
+        "h_front_bumper_curvature": 0.360793688100426,
+        "f_door_handles_thickness": 8.401973661147576,
+        "f_door_handles_z_position": 7.019192686983548,
+        "e_fenders_arch_offset": -10.218541850982795,
+        "f_door_handles_x_position": 42.141704685860404
+      },
+      "rank": 6,
+      "geometry_checks": {
+        "vertex_count": 770,
+        "triangle_count": 1536,
+        "edge_count": 2304,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "winding_inconsistencies": 0,
+        "euler_characteristic": 2,
+        "is_watertight": true,
+        "is_manifold": true,
+        "signed_volume_m3": 6.39086,
+        "self_intersection_pairs": 0,
+        "dimensions_m": {
+          "length": 4.6473,
+          "width": 1.8036,
+          "height": 1.4326,
+          "ground_clearance": 0.1238,
+          "frontal_area_est_m2": 1.9829
+        },
+        "hardpoint_errors_mm": {
+          "length_error_mm": 0.0,
+          "width_error_mm": 0.0,
+          "height_error_mm": 0.0
+        },
+        "dimensions_pass": true,
+        "all_checks_pass": true,
+        "honest_geometry_note": "Parametric watertight car-shell mesh generated from 23 parameters for dimension checks and OpenFOAM pipeline testing. Not a true DrivAerNet++ baseline FFD CAD morph and not Class-A production surfacing; omits rotating wheels and suspension hardware.",
+        "mapping_mode": "real_drivaer_delta",
+        "params_used": [
+          "a_car_length",
+          "a_car_width",
+          "a_car_roof_height",
+          "a_car_green_house_angle",
+          "d_winscreen_length",
+          "d_rear_window_length",
+          "h_front_bumper_length",
+          "g_trunklid_length",
+          "b_ramp_angle",
+          "b_diffusor_angle",
+          "b_trunklid_angle",
+          "c_side_mirrors_rotation",
+          "d_rear_window_inclination",
+          "d_winscreen_inclination",
+          "c_side_mirrors_translate_x",
+          "c_side_mirrors_translate_z",
+          "e_a_b_c_pillar_thickness",
+          "g_trunklid_curvature",
+          "h_front_bumper_curvature",
+          "f_door_handles_thickness",
+          "f_door_handles_z_position",
+          "e_fenders_arch_offset",
+          "f_door_handles_x_position"
+        ],
+        "clipped_params": [],
+        "mapped_dimensions": {
+          "length_m": 4.647327733866327,
+          "width_m": 1.8036410209414369,
+          "height_m": 1.4325915537298264,
+          "greenhouse_angle_deg": 18.5,
+          "windscreen_length_m": 1.1200864317518897,
+          "rear_window_length_m": 0.9465393157892408,
+          "front_bumper_length_m": 0.90224923040143,
+          "trunklid_length_m": 0.4899742685995642,
+          "diffuser_angle_deg": 8.401925203204154,
+          "rear_slant_deg": 12.06912350654602,
+          "windscreen_rake_deg": 58.23451412320137
+        },
+        "mapping_assumptions": "Real values are DrivAer morphing deltas. Length/width/roof/windscreen/rear-window/bumper/trunklid deltas are added in mm to documented baseline dimensions (4612/1760/1418/1120/920/885/490 mm). Greenhouse and aero effects use train-standardized z-scores with documented mm/deg-per-std scales because raw greenhouse scale is not a plain degree value in the CSV. Every one of the 23 real parameters changes the shell; bounded tanh shape safeguards prevent invalid lofts at extremes but input values are never clipped. Parametric shell only, not a DrivAer mesh morph or Class-A CAD."
+      }
+    }
+  ],
+  "territory_map": [
+    {
+      "index": 1,
+      "ood": 1.8432,
+      "ensemble_cd": 0.20355,
+      "disagreement": 0.00108,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 2,
+      "ood": 1.7987,
+      "ensemble_cd": 0.20517,
+      "disagreement": 0.00073,
+      "gate": "ACCEPT",
+      "is_top": false
+    },
+    {
+      "index": 4,
+      "ood": 1.8696,
+      "ensemble_cd": 0.20353,
+      "disagreement": 0.00113,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 5,
+      "ood": 1.8331,
+      "ensemble_cd": 0.20277,
+      "disagreement": 0.00077,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 6,
+      "ood": 1.8478,
+      "ensemble_cd": 0.20257,
+      "disagreement": 0.00189,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 8,
+      "ood": 1.8997,
+      "ensemble_cd": 0.20396,
+      "disagreement": 0.00105,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 10,
+      "ood": 1.9618,
+      "ensemble_cd": 0.20157,
+      "disagreement": 0.00161,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 14,
+      "ood": 1.8341,
+      "ensemble_cd": 0.20404,
+      "disagreement": 0.00099,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 16,
+      "ood": 1.7717,
+      "ensemble_cd": 0.20336,
+      "disagreement": 0.00028,
+      "gate": "ACCEPT",
+      "is_top": false
+    },
+    {
+      "index": 17,
+      "ood": 1.9285,
+      "ensemble_cd": 0.20113,
+      "disagreement": 0.00233,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 22,
+      "ood": 1.8257,
+      "ensemble_cd": 0.20257,
+      "disagreement": 0.00091,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 24,
+      "ood": 1.8009,
+      "ensemble_cd": 0.20614,
+      "disagreement": 0.00069,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 25,
+      "ood": 1.7434,
+      "ensemble_cd": 0.20478,
+      "disagreement": 0.00047,
+      "gate": "ACCEPT",
+      "is_top": false
+    },
+    {
+      "index": 26,
+      "ood": 1.8096,
+      "ensemble_cd": 0.20346,
+      "disagreement": 0.00079,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 29,
+      "ood": 1.8236,
+      "ensemble_cd": 0.203,
+      "disagreement": 0.00169,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 30,
+      "ood": 1.7847,
+      "ensemble_cd": 0.20415,
+      "disagreement": 0.00056,
+      "gate": "ACCEPT",
+      "is_top": false
+    },
+    {
+      "index": 32,
+      "ood": 1.7761,
+      "ensemble_cd": 0.21894,
+      "disagreement": 0.00114,
+      "gate": "ACCEPT",
+      "is_top": true
+    },
+    {
+      "index": 34,
+      "ood": 1.967,
+      "ensemble_cd": 0.21937,
+      "disagreement": 0.0009,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 35,
+      "ood": 1.8926,
+      "ensemble_cd": 0.21796,
+      "disagreement": 0.001,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 37,
+      "ood": 1.9936,
+      "ensemble_cd": 0.21748,
+      "disagreement": 0.00182,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 43,
+      "ood": 1.8877,
+      "ensemble_cd": 0.21911,
+      "disagreement": 0.00063,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 45,
+      "ood": 1.8326,
+      "ensemble_cd": 0.21749,
+      "disagreement": 0.00135,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 52,
+      "ood": 2.044,
+      "ensemble_cd": 0.21885,
+      "disagreement": 0.00108,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 53,
+      "ood": 2.0055,
+      "ensemble_cd": 0.21892,
+      "disagreement": 0.00207,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 54,
+      "ood": 1.9797,
+      "ensemble_cd": 0.21898,
+      "disagreement": 0.00151,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 56,
+      "ood": 1.9571,
+      "ensemble_cd": 0.21953,
+      "disagreement": 0.00098,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 57,
+      "ood": 1.9966,
+      "ensemble_cd": 0.21925,
+      "disagreement": 0.00154,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 58,
+      "ood": 1.9574,
+      "ensemble_cd": 0.21849,
+      "disagreement": 0.00065,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 59,
+      "ood": 1.9791,
+      "ensemble_cd": 0.21992,
+      "disagreement": 0.00078,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 63,
+      "ood": 2.0143,
+      "ensemble_cd": 0.21976,
+      "disagreement": 0.00178,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 64,
+      "ood": 1.9822,
+      "ensemble_cd": 0.21872,
+      "disagreement": 0.00076,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 65,
+      "ood": 2.0086,
+      "ensemble_cd": 0.21926,
+      "disagreement": 7e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 68,
+      "ood": 1.9548,
+      "ensemble_cd": 0.2196,
+      "disagreement": 0.00121,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 69,
+      "ood": 1.8609,
+      "ensemble_cd": 0.2198,
+      "disagreement": 0.00032,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 74,
+      "ood": 1.9969,
+      "ensemble_cd": 0.2185,
+      "disagreement": 0.00066,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 78,
+      "ood": 1.9069,
+      "ensemble_cd": 0.21835,
+      "disagreement": 0.00114,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 81,
+      "ood": 2.004,
+      "ensemble_cd": 0.21943,
+      "disagreement": 0.00114,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 82,
+      "ood": 1.878,
+      "ensemble_cd": 0.21899,
+      "disagreement": 0.0007,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 85,
+      "ood": 1.9258,
+      "ensemble_cd": 0.21889,
+      "disagreement": 0.0016,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 88,
+      "ood": 2.0054,
+      "ensemble_cd": 0.21902,
+      "disagreement": 0.00017,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 89,
+      "ood": 1.9007,
+      "ensemble_cd": 0.2187,
+      "disagreement": 0.00183,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 90,
+      "ood": 1.9331,
+      "ensemble_cd": 0.21888,
+      "disagreement": 0.00131,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 94,
+      "ood": 2.0579,
+      "ensemble_cd": 0.21979,
+      "disagreement": 0.00217,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 96,
+      "ood": 2.0135,
+      "ensemble_cd": 0.2189,
+      "disagreement": 0.0023,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 97,
+      "ood": 1.9826,
+      "ensemble_cd": 0.21871,
+      "disagreement": 0.00103,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 98,
+      "ood": 1.9247,
+      "ensemble_cd": 0.21943,
+      "disagreement": 0.00172,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 99,
+      "ood": 1.9732,
+      "ensemble_cd": 0.21769,
+      "disagreement": 0.00221,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 103,
+      "ood": 1.9322,
+      "ensemble_cd": 0.22076,
+      "disagreement": 0.00036,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 104,
+      "ood": 1.8899,
+      "ensemble_cd": 0.21907,
+      "disagreement": 0.00073,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 105,
+      "ood": 2.0027,
+      "ensemble_cd": 0.21879,
+      "disagreement": 0.00125,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 108,
+      "ood": 1.9699,
+      "ensemble_cd": 0.21984,
+      "disagreement": 0.0014,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 109,
+      "ood": 1.9387,
+      "ensemble_cd": 0.22076,
+      "disagreement": 0.00012,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 113,
+      "ood": 2.0066,
+      "ensemble_cd": 0.21914,
+      "disagreement": 0.00058,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 114,
+      "ood": 1.9776,
+      "ensemble_cd": 0.21887,
+      "disagreement": 0.00157,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 116,
+      "ood": 1.9915,
+      "ensemble_cd": 0.21831,
+      "disagreement": 0.00222,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 119,
+      "ood": 1.9659,
+      "ensemble_cd": 0.2184,
+      "disagreement": 0.00179,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 120,
+      "ood": 1.9942,
+      "ensemble_cd": 0.21992,
+      "disagreement": 0.00018,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 127,
+      "ood": 1.9696,
+      "ensemble_cd": 0.21921,
+      "disagreement": 0.00161,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 128,
+      "ood": 1.9568,
+      "ensemble_cd": 0.21975,
+      "disagreement": 7e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 130,
+      "ood": 1.95,
+      "ensemble_cd": 0.22023,
+      "disagreement": 0.00103,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 131,
+      "ood": 1.9355,
+      "ensemble_cd": 0.21821,
+      "disagreement": 0.00112,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 132,
+      "ood": 2.0659,
+      "ensemble_cd": 0.21812,
+      "disagreement": 0.00172,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 133,
+      "ood": 1.9125,
+      "ensemble_cd": 0.21912,
+      "disagreement": 0.00054,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 134,
+      "ood": 2.0543,
+      "ensemble_cd": 0.21853,
+      "disagreement": 0.00156,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 135,
+      "ood": 1.9231,
+      "ensemble_cd": 0.21772,
+      "disagreement": 0.00104,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 136,
+      "ood": 2.0635,
+      "ensemble_cd": 0.21843,
+      "disagreement": 0.00183,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 137,
+      "ood": 1.98,
+      "ensemble_cd": 0.22119,
+      "disagreement": 0.00035,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 138,
+      "ood": 1.7573,
+      "ensemble_cd": 0.21864,
+      "disagreement": 0.00075,
+      "gate": "ACCEPT",
+      "is_top": false
+    },
+    {
+      "index": 141,
+      "ood": 1.9475,
+      "ensemble_cd": 0.21922,
+      "disagreement": 0.00227,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 143,
+      "ood": 1.777,
+      "ensemble_cd": 0.21828,
+      "disagreement": 0.00056,
+      "gate": "ACCEPT",
+      "is_top": false
+    },
+    {
+      "index": 144,
+      "ood": 1.9872,
+      "ensemble_cd": 0.21909,
+      "disagreement": 0.00054,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 147,
+      "ood": 2.0163,
+      "ensemble_cd": 0.2184,
+      "disagreement": 0.00252,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 148,
+      "ood": 1.9377,
+      "ensemble_cd": 0.21863,
+      "disagreement": 0.00031,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 149,
+      "ood": 2.0091,
+      "ensemble_cd": 0.21917,
+      "disagreement": 0.00156,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 152,
+      "ood": 2.0209,
+      "ensemble_cd": 0.21933,
+      "disagreement": 0.00029,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 153,
+      "ood": 1.9169,
+      "ensemble_cd": 0.21983,
+      "disagreement": 0.00019,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 155,
+      "ood": 1.9956,
+      "ensemble_cd": 0.21898,
+      "disagreement": 0.00108,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 160,
+      "ood": 2.0599,
+      "ensemble_cd": 0.21837,
+      "disagreement": 0.00182,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 163,
+      "ood": 2.0112,
+      "ensemble_cd": 0.21939,
+      "disagreement": 0.0015,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 166,
+      "ood": 2.0177,
+      "ensemble_cd": 0.21936,
+      "disagreement": 0.0007,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 169,
+      "ood": 2.0282,
+      "ensemble_cd": 0.21963,
+      "disagreement": 0.00124,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 170,
+      "ood": 1.9236,
+      "ensemble_cd": 0.2189,
+      "disagreement": 0.00024,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 172,
+      "ood": 1.9358,
+      "ensemble_cd": 0.21678,
+      "disagreement": 0.00144,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 177,
+      "ood": 1.9848,
+      "ensemble_cd": 0.21781,
+      "disagreement": 0.00209,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 178,
+      "ood": 2.022,
+      "ensemble_cd": 0.22076,
+      "disagreement": 0.00117,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 179,
+      "ood": 1.9832,
+      "ensemble_cd": 0.22054,
+      "disagreement": 0.00098,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 180,
+      "ood": 2.0339,
+      "ensemble_cd": 0.21961,
+      "disagreement": 0.00117,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 181,
+      "ood": 2.0103,
+      "ensemble_cd": 0.21874,
+      "disagreement": 0.00102,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 184,
+      "ood": 2.0263,
+      "ensemble_cd": 0.21918,
+      "disagreement": 0.00101,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 188,
+      "ood": 1.9472,
+      "ensemble_cd": 0.21937,
+      "disagreement": 0.00012,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 190,
+      "ood": 1.8917,
+      "ensemble_cd": 0.2198,
+      "disagreement": 0.00136,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 197,
+      "ood": 1.9993,
+      "ensemble_cd": 0.21864,
+      "disagreement": 0.00133,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 198,
+      "ood": 1.9578,
+      "ensemble_cd": 0.21908,
+      "disagreement": 0.00109,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 199,
+      "ood": 1.9208,
+      "ensemble_cd": 0.21868,
+      "disagreement": 0.00058,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 201,
+      "ood": 1.9855,
+      "ensemble_cd": 0.21943,
+      "disagreement": 0.00147,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 202,
+      "ood": 2.0855,
+      "ensemble_cd": 0.21856,
+      "disagreement": 0.00179,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 203,
+      "ood": 1.9579,
+      "ensemble_cd": 0.22007,
+      "disagreement": 0.0011,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 204,
+      "ood": 2.0259,
+      "ensemble_cd": 0.21893,
+      "disagreement": 0.00155,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 205,
+      "ood": 1.9751,
+      "ensemble_cd": 0.2188,
+      "disagreement": 0.00183,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 206,
+      "ood": 1.9944,
+      "ensemble_cd": 0.21801,
+      "disagreement": 0.00131,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 208,
+      "ood": 2.0283,
+      "ensemble_cd": 0.21929,
+      "disagreement": 8e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 210,
+      "ood": 2.0145,
+      "ensemble_cd": 0.21852,
+      "disagreement": 0.00118,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 214,
+      "ood": 2.0431,
+      "ensemble_cd": 0.2184,
+      "disagreement": 0.00152,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 217,
+      "ood": 2.0188,
+      "ensemble_cd": 0.22108,
+      "disagreement": 0.00136,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 226,
+      "ood": 1.9899,
+      "ensemble_cd": 0.22001,
+      "disagreement": 0.00079,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 229,
+      "ood": 1.9939,
+      "ensemble_cd": 0.21962,
+      "disagreement": 0.00126,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 232,
+      "ood": 1.9454,
+      "ensemble_cd": 0.21864,
+      "disagreement": 0.00224,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 233,
+      "ood": 2.0023,
+      "ensemble_cd": 0.21925,
+      "disagreement": 3e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 235,
+      "ood": 1.8398,
+      "ensemble_cd": 0.21851,
+      "disagreement": 0.0008,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 238,
+      "ood": 1.9044,
+      "ensemble_cd": 0.21942,
+      "disagreement": 0.00057,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 239,
+      "ood": 1.8767,
+      "ensemble_cd": 0.21891,
+      "disagreement": 0.00135,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 241,
+      "ood": 2.0295,
+      "ensemble_cd": 0.2193,
+      "disagreement": 0.00154,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 242,
+      "ood": 1.8701,
+      "ensemble_cd": 0.21995,
+      "disagreement": 0.00121,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 244,
+      "ood": 1.8803,
+      "ensemble_cd": 0.21914,
+      "disagreement": 0.0017,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 247,
+      "ood": 1.9008,
+      "ensemble_cd": 0.21792,
+      "disagreement": 0.0012,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 250,
+      "ood": 1.8837,
+      "ensemble_cd": 0.21914,
+      "disagreement": 0.00229,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 251,
+      "ood": 1.9495,
+      "ensemble_cd": 0.2179,
+      "disagreement": 0.00299,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 253,
+      "ood": 1.9908,
+      "ensemble_cd": 0.22218,
+      "disagreement": 0.00162,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 255,
+      "ood": 1.946,
+      "ensemble_cd": 0.21973,
+      "disagreement": 0.00118,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 256,
+      "ood": 2.0549,
+      "ensemble_cd": 0.22027,
+      "disagreement": 8e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 257,
+      "ood": 2.0239,
+      "ensemble_cd": 0.22006,
+      "disagreement": 0.00187,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 259,
+      "ood": 1.9547,
+      "ensemble_cd": 0.22036,
+      "disagreement": 0.00012,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 263,
+      "ood": 2.0087,
+      "ensemble_cd": 0.2207,
+      "disagreement": 0.00023,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 268,
+      "ood": 1.9864,
+      "ensemble_cd": 0.22028,
+      "disagreement": 0.00018,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 270,
+      "ood": 1.9804,
+      "ensemble_cd": 0.21944,
+      "disagreement": 0.00219,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 275,
+      "ood": 2.0277,
+      "ensemble_cd": 0.22008,
+      "disagreement": 0.00084,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 276,
+      "ood": 1.8789,
+      "ensemble_cd": 0.2203,
+      "disagreement": 0.00044,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 277,
+      "ood": 1.8646,
+      "ensemble_cd": 0.21918,
+      "disagreement": 0.00054,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 286,
+      "ood": 1.9226,
+      "ensemble_cd": 0.22027,
+      "disagreement": 0.00066,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 287,
+      "ood": 2.0206,
+      "ensemble_cd": 0.21923,
+      "disagreement": 7e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 288,
+      "ood": 1.8891,
+      "ensemble_cd": 0.22299,
+      "disagreement": 0.00123,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 291,
+      "ood": 1.9958,
+      "ensemble_cd": 0.21892,
+      "disagreement": 0.00213,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 296,
+      "ood": 1.8425,
+      "ensemble_cd": 0.22441,
+      "disagreement": 0.00083,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 298,
+      "ood": 1.8833,
+      "ensemble_cd": 0.2208,
+      "disagreement": 0.00188,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 299,
+      "ood": 1.8097,
+      "ensemble_cd": 0.21692,
+      "disagreement": 0.00268,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 302,
+      "ood": 2.0115,
+      "ensemble_cd": 0.2181,
+      "disagreement": 0.00039,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 303,
+      "ood": 2.0262,
+      "ensemble_cd": 0.2207,
+      "disagreement": 0.00055,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 304,
+      "ood": 2.0642,
+      "ensemble_cd": 0.22912,
+      "disagreement": 0.00057,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 305,
+      "ood": 1.8876,
+      "ensemble_cd": 0.22263,
+      "disagreement": 0.00025,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 313,
+      "ood": 1.815,
+      "ensemble_cd": 0.21943,
+      "disagreement": 0.00032,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 316,
+      "ood": 2.0132,
+      "ensemble_cd": 0.21836,
+      "disagreement": 0.00059,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 317,
+      "ood": 1.9329,
+      "ensemble_cd": 0.22099,
+      "disagreement": 0.00173,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 318,
+      "ood": 1.913,
+      "ensemble_cd": 0.21971,
+      "disagreement": 0.00107,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 321,
+      "ood": 2.0053,
+      "ensemble_cd": 0.22008,
+      "disagreement": 0.00218,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 323,
+      "ood": 2.1422,
+      "ensemble_cd": 0.21904,
+      "disagreement": 0.00025,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 325,
+      "ood": 1.9324,
+      "ensemble_cd": 0.21917,
+      "disagreement": 0.00183,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 328,
+      "ood": 1.9083,
+      "ensemble_cd": 0.21806,
+      "disagreement": 0.00071,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 332,
+      "ood": 1.8889,
+      "ensemble_cd": 0.21994,
+      "disagreement": 0.00023,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 333,
+      "ood": 1.7555,
+      "ensemble_cd": 0.22042,
+      "disagreement": 0.00086,
+      "gate": "ACCEPT",
+      "is_top": true
+    },
+    {
+      "index": 334,
+      "ood": 1.6046,
+      "ensemble_cd": 0.21984,
+      "disagreement": 0.00078,
+      "gate": "ACCEPT",
+      "is_top": false
+    },
+    {
+      "index": 338,
+      "ood": 1.9923,
+      "ensemble_cd": 0.21932,
+      "disagreement": 0.00118,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 340,
+      "ood": 2.0076,
+      "ensemble_cd": 0.21873,
+      "disagreement": 0.00239,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 341,
+      "ood": 1.9784,
+      "ensemble_cd": 0.21709,
+      "disagreement": 0.00332,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 347,
+      "ood": 1.9959,
+      "ensemble_cd": 0.22267,
+      "disagreement": 0.00167,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 350,
+      "ood": 2.1404,
+      "ensemble_cd": 0.2259,
+      "disagreement": 0.00634,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 352,
+      "ood": 2.1344,
+      "ensemble_cd": 0.22056,
+      "disagreement": 0.00168,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 354,
+      "ood": 1.9564,
+      "ensemble_cd": 0.21923,
+      "disagreement": 0.00219,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 355,
+      "ood": 1.7217,
+      "ensemble_cd": 0.22103,
+      "disagreement": 0.00185,
+      "gate": "ACCEPT",
+      "is_top": true
+    },
+    {
+      "index": 356,
+      "ood": 1.7776,
+      "ensemble_cd": 0.2253,
+      "disagreement": 0.00526,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 357,
+      "ood": 2.033,
+      "ensemble_cd": 0.21965,
+      "disagreement": 0.00102,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 358,
+      "ood": 1.9733,
+      "ensemble_cd": 0.22119,
+      "disagreement": 0.0017,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 360,
+      "ood": 1.9539,
+      "ensemble_cd": 0.2221,
+      "disagreement": 0.0014,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 361,
+      "ood": 1.952,
+      "ensemble_cd": 0.21943,
+      "disagreement": 0.00199,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 362,
+      "ood": 1.8826,
+      "ensemble_cd": 0.22408,
+      "disagreement": 0.00204,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 363,
+      "ood": 1.8713,
+      "ensemble_cd": 0.22225,
+      "disagreement": 0.00192,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 368,
+      "ood": 1.9689,
+      "ensemble_cd": 0.21959,
+      "disagreement": 0.00064,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 370,
+      "ood": 2.0301,
+      "ensemble_cd": 0.21984,
+      "disagreement": 0.00137,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 373,
+      "ood": 1.8375,
+      "ensemble_cd": 0.2221,
+      "disagreement": 0.00142,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 375,
+      "ood": 2.09,
+      "ensemble_cd": 0.21927,
+      "disagreement": 0.00039,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 377,
+      "ood": 1.9871,
+      "ensemble_cd": 0.22472,
+      "disagreement": 0.00154,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 378,
+      "ood": 1.8896,
+      "ensemble_cd": 0.21812,
+      "disagreement": 0.00099,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 379,
+      "ood": 2.0518,
+      "ensemble_cd": 0.22056,
+      "disagreement": 0.00138,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 385,
+      "ood": 1.9953,
+      "ensemble_cd": 0.22052,
+      "disagreement": 0.00028,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 387,
+      "ood": 1.9531,
+      "ensemble_cd": 0.21992,
+      "disagreement": 0.00366,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 388,
+      "ood": 1.8955,
+      "ensemble_cd": 0.21876,
+      "disagreement": 0.00163,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 389,
+      "ood": 2.0783,
+      "ensemble_cd": 0.22306,
+      "disagreement": 0.00055,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 390,
+      "ood": 1.9664,
+      "ensemble_cd": 0.21914,
+      "disagreement": 0.0015,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 391,
+      "ood": 1.8639,
+      "ensemble_cd": 0.22017,
+      "disagreement": 0.0018,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 392,
+      "ood": 2.0095,
+      "ensemble_cd": 0.22238,
+      "disagreement": 0.0009,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 394,
+      "ood": 1.9187,
+      "ensemble_cd": 0.22239,
+      "disagreement": 0.00118,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 397,
+      "ood": 2.1538,
+      "ensemble_cd": 0.21875,
+      "disagreement": 0.00341,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 399,
+      "ood": 2.041,
+      "ensemble_cd": 0.21787,
+      "disagreement": 0.00113,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 404,
+      "ood": 2.0689,
+      "ensemble_cd": 0.22252,
+      "disagreement": 0.00131,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 409,
+      "ood": 1.9524,
+      "ensemble_cd": 0.2203,
+      "disagreement": 0.00096,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 412,
+      "ood": 1.9063,
+      "ensemble_cd": 0.2191,
+      "disagreement": 0.00244,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 414,
+      "ood": 2.0131,
+      "ensemble_cd": 0.21884,
+      "disagreement": 0.00225,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 415,
+      "ood": 1.869,
+      "ensemble_cd": 0.22013,
+      "disagreement": 0.00011,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 417,
+      "ood": 2.1896,
+      "ensemble_cd": 0.22019,
+      "disagreement": 0.00245,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 420,
+      "ood": 1.8964,
+      "ensemble_cd": 0.21741,
+      "disagreement": 0.00212,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 421,
+      "ood": 1.9137,
+      "ensemble_cd": 0.22242,
+      "disagreement": 0.0011,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 422,
+      "ood": 2.0331,
+      "ensemble_cd": 0.21751,
+      "disagreement": 0.00152,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 424,
+      "ood": 1.8498,
+      "ensemble_cd": 0.22198,
+      "disagreement": 0.00089,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 427,
+      "ood": 1.8391,
+      "ensemble_cd": 0.2213,
+      "disagreement": 0.00023,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 429,
+      "ood": 1.8587,
+      "ensemble_cd": 0.22141,
+      "disagreement": 0.00023,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 430,
+      "ood": 1.8581,
+      "ensemble_cd": 0.22484,
+      "disagreement": 0.00257,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 433,
+      "ood": 1.9215,
+      "ensemble_cd": 0.22034,
+      "disagreement": 0.0002,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 434,
+      "ood": 1.8766,
+      "ensemble_cd": 0.21914,
+      "disagreement": 0.00104,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 436,
+      "ood": 1.9224,
+      "ensemble_cd": 0.22007,
+      "disagreement": 0.00058,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 444,
+      "ood": 1.9509,
+      "ensemble_cd": 0.2187,
+      "disagreement": 0.00173,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 446,
+      "ood": 2.1267,
+      "ensemble_cd": 0.22065,
+      "disagreement": 0.00722,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 447,
+      "ood": 1.7877,
+      "ensemble_cd": 0.21813,
+      "disagreement": 0.00071,
+      "gate": "ACCEPT",
+      "is_top": true
+    },
+    {
+      "index": 449,
+      "ood": 2.0035,
+      "ensemble_cd": 0.22033,
+      "disagreement": 0.00143,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 455,
+      "ood": 2.0107,
+      "ensemble_cd": 0.22098,
+      "disagreement": 2e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 457,
+      "ood": 1.9215,
+      "ensemble_cd": 0.21799,
+      "disagreement": 0.00213,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 458,
+      "ood": 1.917,
+      "ensemble_cd": 0.21958,
+      "disagreement": 0.00014,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 459,
+      "ood": 1.9377,
+      "ensemble_cd": 0.22067,
+      "disagreement": 3e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 465,
+      "ood": 1.9719,
+      "ensemble_cd": 0.22131,
+      "disagreement": 0.00232,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 470,
+      "ood": 1.9955,
+      "ensemble_cd": 0.22052,
+      "disagreement": 0.00075,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 471,
+      "ood": 1.9916,
+      "ensemble_cd": 0.2213,
+      "disagreement": 0.00098,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 474,
+      "ood": 2.0414,
+      "ensemble_cd": 0.21932,
+      "disagreement": 0.00112,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 478,
+      "ood": 1.9686,
+      "ensemble_cd": 0.22177,
+      "disagreement": 0.00144,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 481,
+      "ood": 1.9059,
+      "ensemble_cd": 0.21997,
+      "disagreement": 0.00092,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 482,
+      "ood": 2.0136,
+      "ensemble_cd": 0.22141,
+      "disagreement": 0.00029,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 483,
+      "ood": 1.9287,
+      "ensemble_cd": 0.21972,
+      "disagreement": 0.00148,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 485,
+      "ood": 1.6838,
+      "ensemble_cd": 0.2215,
+      "disagreement": 0.00167,
+      "gate": "ACCEPT",
+      "is_top": true
+    },
+    {
+      "index": 488,
+      "ood": 1.9277,
+      "ensemble_cd": 0.22172,
+      "disagreement": 0.00195,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 489,
+      "ood": 1.9636,
+      "ensemble_cd": 0.22036,
+      "disagreement": 0.00101,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 491,
+      "ood": 1.9196,
+      "ensemble_cd": 0.21736,
+      "disagreement": 0.00551,
+      "gate": "REJECT",
+      "is_top": false
+    },
+    {
+      "index": 493,
+      "ood": 1.9316,
+      "ensemble_cd": 0.22537,
+      "disagreement": 0.00268,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 494,
+      "ood": 1.991,
+      "ensemble_cd": 0.22042,
+      "disagreement": 3e-05,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 496,
+      "ood": 1.9475,
+      "ensemble_cd": 0.21939,
+      "disagreement": 0.00062,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 497,
+      "ood": 2.031,
+      "ensemble_cd": 0.219,
+      "disagreement": 0.00118,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 498,
+      "ood": 1.9618,
+      "ensemble_cd": 0.21922,
+      "disagreement": 0.00195,
+      "gate": "VERIFY_CFD",
+      "is_top": false
+    },
+    {
+      "index": 499,
+      "ood": 1.7866,
+      "ensemble_cd": 0.21897,
+      "disagreement": 0.00185,
+      "gate": "ACCEPT",
+      "is_top": true
+    }
+  ],
+  "measured_reference": {
+    "dataset_usable_designs": 4051,
+    "dataset_target": "Cd only (DrivAerNet++ 23 parameters: 8 hardpoints + 15 aero)",
+    "aerosurrogate_ensemble": {
+      "val_r2": 0.9042,
+      "test_r2": 0.9168,
+      "test_mae": 0.00522,
+      "conformal_90_half_width": 0.0107,
+      "conformal_95_half_width": 0.0136,
+      "latency_ms": 0.6,
+      "group_kfold_r2": 0.8881,
+      "group_kfold_bar": 0.895
+    },
+    "shadovane_phase2": {
+      "student_vs_teacher_val_mae": 0.00115,
+      "student_vs_teacher_test_mae": 0.00112,
+      "student_vs_true_test_r2": 0.9144,
+      "student_vs_true_test_mae": 0.00528,
+      "fastback_wwc_median_err_025": 0.00114,
+      "fastback_wwc_median_err_022": 0.00108,
+      "fastback_wwc_median_err_021": 0.00028,
+      "fastback_wwc_median_err_020": 0.00549,
+      "mean_hardpoints_floor_cd": 0.2055,
+      "low_side_bias_at_022_025": 0.001,
+      "cfd_proof_completed": false
+    },
+    "trust_region_2026_12_29": {
+      "teacher_backend": "HistGBDT",
+      "teacher_val_r2": 0.9028,
+      "teacher_val_mae": 0.00548,
+      "teacher_test_r2": 0.916,
+      "teacher_test_mae": 0.00525,
+      "conformal_90_half_width": 0.01136,
+      "conformal_90_test_coverage": 0.916,
+      "conformal_95_half_width": 0.01352,
+      "conformal_95_test_coverage": 0.948,
+      "generated_n": 2000,
+      "generated_ensemble_median_abs_err": 0.00198,
+      "generated_best_abs_err": 7.8e-06,
+      "generated_ensemble_mean_cd": 0.21821,
+      "generated_gate_counts": {
+        "ACCEPT": 35,
+        "VERIFY_CFD": 1963,
+        "REJECT": 2
+      },
+      "top_candidate_index": 892,
+      "top_candidate_ensemble_cd": 0.220027,
+      "top_candidate_disagreement": 0.000761,
+      "top_candidate_ood": 1.744,
+      "top_candidate_margin_survival": 1.0,
+      "optimised_floor_student_cd": 0.19728,
+      "optimised_floor_ensemble_cd": 0.20071,
+      "optimised_floor_gate": "REJECT"
+    },
+    "honest_positioning": "Target-first inverse design with safe territory and solver-verified routing. Not claimed better than PhysicsX or Neural Concept overall. ACCEPT means inside surrogate trust region only \u2014 never CFD-verified without real OpenFOAM runs."
+  },
+  "honesty": "Tabular surrogate trust region only \u2014 NO CFD PROOF YET. ACCEPT means inside calibrated surrogate trust region (val q80 disagreement and 5-NN OOD), NOT verified by CFD or wind tunnel. Conservative floor = max(raw trust-region floor, empirical local q05 Cd from k=25 nearest same body/wheel train cars by hardpoints); reachability uses conservative floor. Raw below empirical support, or below 0.2055 for fastback WWC, sets floor_caution=true and VERIFY_CFD, certification_status=not_certified. MarginForge measures tabular parameter perturbation survival, not unsteady CFD cliffs. Parametric STL is a closed car-shell approximation, not Class-A CAD."
+}
