@@ -30,9 +30,11 @@
       },
       onLoad: (mesh, meta) => {
         const d = mesh.dimensions;
+        const st = stlViewer ? stlViewer.getState() : {};
         setViewportStatus(
-          `Candidate ${meta.rank || ''} STL shell · ${mesh.triangleCount} triangles · ` +
-          `${d.length.toFixed(2)} × ${d.width.toFixed(2)} × ${d.height.toFixed(2)} m · drag to orbit`
+          `View: ${st.view || 'Iso'} · Candidate ${meta.rank || ''} STL shell · ` +
+          `Wireframe: ${st.wireframe ? 'ON' : 'OFF'} · Flow: ${st.streamlines ? 'ON illustrative' : 'OFF'} · ` +
+          `${mesh.triangleCount} tris (WebGL) · ${d.length.toFixed(2)} × ${d.width.toFixed(2)} × ${d.height.toFixed(2)} m`
         );
       },
     });
@@ -385,6 +387,14 @@
   $('vp-streamlines').addEventListener('click', toggleStreamlines);
   $('tool-streamlines').addEventListener('click', toggleStreamlines);
   $('vp-reset').addEventListener('click', () => { const v = initSTLViewer(); if (v) v.setView('Iso'); });
+  $('vp-grid').addEventListener('click', () => {
+    const v = initSTLViewer(); if (!v) return;
+    syncToggle('vp-grid', v.setGrid(!v.getState().grid));
+  });
+  $('vp-axes').addEventListener('click', () => {
+    const v = initSTLViewer(); if (!v) return;
+    syncToggle('vp-axes', v.setAxes(!v.getState().axes));
+  });
   function openSignIn() { $('sign-in-modal').hidden = false; $('sign-in-error').textContent = backendOnline ? '' : 'Backend is not deployed on this demo host yet, so sign-in cannot verify here. Demo Desk remains fully readable.'; $('api-key-input').focus(); }
   function closeSignIn() { $('sign-in-modal').hidden = true; }
   $('sign-in-btn').addEventListener('click', () => {

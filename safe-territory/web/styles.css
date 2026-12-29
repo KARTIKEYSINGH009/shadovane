@@ -235,3 +235,9 @@ body.demo-locked .inputs input,body.demo-locked .inputs select{opacity:.55}
   #stl-canvas{aspect-ratio:4/3}
   .viewport-status{max-width:72%;font-size:10px}
 }
+
+#stl-canvas{aspect-ratio:16/9}
+.viewport-hint{position:absolute;right:14px;bottom:98px;font-family:var(--mono);font-size:11px;color:var(--muted);background:rgba(10,13,18,.72);border:1px solid rgba(120,135,155,.35);border-radius:6px;padding:5px 9px;pointer-events:none}
+@media(max-width:760px){.viewport-hint{display:none}#stl-canvas{aspect-ratio:4/3}}
+.viewport-status{max-width:min(660px,64%)}
+@media(max-width:760px){.viewport-status{top:150px;max-width:78%}}

@@ -59,7 +59,7 @@ class WorkbenchSTLViewportTests(unittest.TestCase):
         for token in [
             "parseSTL", "pointerdown", "pointermove", "wheel",
             "Iso", "Side", "Top", "Front",
-            "setWireframe", "setStreamlines", "drawSilhouette",
+            "setWireframe", "setStreamlines", "setGrid", "setAxes", "drawSilhouette",
             "FLOW", "illustrative",
         ]:
             self.assertIn(token, VIEWER + HTML)

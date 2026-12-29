@@ -185,7 +185,7 @@
     let mesh = null, meshMeta = null;
     let buffers = {};
     const cam = { az: VIEWS.Iso.az, el: VIEWS.Iso.el, dist: VIEWS.Iso.dist, target: [2.32, 0, 0.62] };
-    const state = { view: 'Iso', wireframe: false, streamlines: false, triangles: 0 };
+    const state = { view: 'Iso', wireframe: false, streamlines: false, grid: true, axes: true, triangles: 0 };
     let raf = 0;
 
     function makeBuffer(data) {
@@ -209,8 +209,10 @@
       const seg = [];
       const push = (a, b, c) => seg.push(a[0], a[1], a[2], c[0], c[1], c[2], b[0], b[1], b[2], c[0], c[1], c[2]);
       const grid = [0.16, 0.20, 0.26], gridMajor = [0.24, 0.30, 0.39];
+      let gridSegCount = 0;
       for (let x = -1; x <= L + 1.01; x += 0.5) push([x, -2.2, 0], [x, 2.2, 0], Math.abs(x % 1) < 0.01 ? gridMajor : grid);
       for (let y = -2; y <= 2.01; y += 0.5) push([-1, y, 0], [L + 1, y, 0], Math.abs(y % 1) < 0.01 ? gridMajor : grid);
+      gridSegCount = seg.length;
       // Axes at nose ground corner: X red (length), Y green (width), Z blue (height)
       push([-0.55, -1.55, 0.02], [0.45, -1.55, 0.02], [0.88, 0.42, 0.36]);
       push([-0.55, -1.55, 0.02], [-0.55, -0.75, 0.02], [0.55, 0.78, 0.45]);
@@ -221,6 +223,8 @@
       push([L + 0.85, -1.55, 0.95], [L + 0.55, -1.68, 0.95], amber);
       push([L + 0.85, -1.55, 0.95], [L + 0.55, -1.42, 0.95], amber);
       buffers.scene = lineBuffer(seg);
+      buffers.grid = lineBuffer(seg.slice(0, gridSegCount));
+      buffers.axesFlow = lineBuffer(seg.slice(gridSegCount));
 
       // Illustrative streamlines only: smooth analytic curves over the shell.
       const sSeg = [];
@@ -251,9 +255,25 @@
       meshMeta = meta || {};
       state.triangles = mesh.triangleCount;
       const colors = new Float32Array(mesh.positions.length);
+      const smooth = new Float32Array(mesh.normals);
+      {
+        const acc = new Map();
+        const key = (i) => mesh.positions[i].toFixed(5) + ',' + mesh.positions[i + 1].toFixed(5) + ',' + mesh.positions[i + 2].toFixed(5);
+        for (let i = 0; i < mesh.positions.length; i += 3) {
+          const k = key(i);
+          const a = acc.get(k) || [0, 0, 0];
+          a[0] += mesh.normals[i]; a[1] += mesh.normals[i + 1]; a[2] += mesh.normals[i + 2];
+          acc.set(k, a);
+        }
+        for (let i = 0; i < mesh.positions.length; i += 3) {
+          const a = acc.get(key(i));
+          const l = Math.hypot(a[0], a[1], a[2]) || 1;
+          smooth[i] = a[0] / l; smooth[i + 1] = a[1] / l; smooth[i + 2] = a[2] / l;
+        }
+      }
       buffers.solid = {
         pos: makeBuffer(mesh.positions),
-        norm: makeBuffer(mesh.normals),
+        norm: makeBuffer(smooth),
         col: makeBuffer(colors),
         count: mesh.positions.length / 3,
       };
@@ -308,7 +328,8 @@
 
       gl.uniform1f(loc.flat, 1);
       gl.uniform1f(loc.alpha, 1);
-      if (buffers.scene) { bind(buffers.scene); gl.drawArrays(gl.LINES, 0, buffers.scene.count); }
+      if (state.grid && buffers.grid) { bind(buffers.grid); gl.drawArrays(gl.LINES, 0, buffers.grid.count); }
+      if (state.axes && buffers.axesFlow) { bind(buffers.axesFlow); gl.drawArrays(gl.LINES, 0, buffers.axesFlow.count); }
       if (mesh && buffers.solid) {
         if (!state.wireframe) {
           gl.uniform1f(loc.flat, 0);
@@ -413,6 +434,8 @@
       setView,
       setWireframe(on) { state.wireframe = !!on; requestRender(); return state.wireframe; },
       setStreamlines(on) { state.streamlines = !!on; requestRender(); return state.streamlines; },
+      setGrid(on) { state.grid = !!on; requestRender(); return state.grid; },
+      setAxes(on) { state.axes = !!on; requestRender(); return state.axes; },
       getState() { return { ...state, az: cam.az, el: cam.el, dist: cam.dist, meta: meshMeta }; },
       getMesh() { return mesh; },
       render: requestRender,
