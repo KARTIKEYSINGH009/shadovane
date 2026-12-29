@@ -20,6 +20,17 @@
     return assets && assets.candidates ? assets.candidates[String(rank)] : null;
   };
   function setViewportStatus(text) { const el = $('viewport-status'); if (el) el.textContent = text; }
+  let lastMesh = null, lastMeta = null;
+  function refreshViewportStatus() {
+    if (!lastMesh || !stlViewer) return;
+    const d = lastMesh.dimensions;
+    const st = stlViewer.getState();
+    setViewportStatus(
+      `View: ${st.view || 'Iso'} · Candidate ${lastMeta.rank || ''} STL shell · ` +
+      `Wireframe: ${st.wireframe ? 'ON' : 'OFF'} · Flow: ${st.streamlines ? 'ON illustrative' : 'OFF'} · ` +
+      `${lastMesh.triangleCount} tris (WebGL) · ${d.length.toFixed(2)} × ${d.width.toFixed(2)} × ${d.height.toFixed(2)} m`
+    );
+  }
   function initSTLViewer() {
     if (stlViewer || !window.ShadovaneSTLViewer) return stlViewer;
     stlViewer = window.ShadovaneSTLViewer.create($('stl-canvas'), {
@@ -27,15 +38,11 @@
       onView: (name) => {
         document.querySelectorAll('.view-tabs button').forEach((x) => x.classList.toggle('active', x.dataset.view === name));
         document.querySelectorAll('.view-tool').forEach((x) => x.classList.toggle('active', x.dataset.view === name));
+        refreshViewportStatus();
       },
       onLoad: (mesh, meta) => {
-        const d = mesh.dimensions;
-        const st = stlViewer ? stlViewer.getState() : {};
-        setViewportStatus(
-          `View: ${st.view || 'Iso'} · Candidate ${meta.rank || ''} STL shell · ` +
-          `Wireframe: ${st.wireframe ? 'ON' : 'OFF'} · Flow: ${st.streamlines ? 'ON illustrative' : 'OFF'} · ` +
-          `${mesh.triangleCount} tris (WebGL) · ${d.length.toFixed(2)} × ${d.width.toFixed(2)} × ${d.height.toFixed(2)} m`
-        );
+        lastMesh = mesh; lastMeta = meta || {};
+        refreshViewportStatus();
       },
     });
     return stlViewer;
@@ -374,12 +381,14 @@
     const viewer = initSTLViewer(); if (!viewer) return;
     const on = viewer.setWireframe(!viewer.getState().wireframe);
     syncToggle('vp-wireframe', on); syncToggle('tool-wireframe', on);
+    refreshViewportStatus();
     log(`STL wireframe ${on ? 'on' : 'off'}.`);
   };
   const toggleStreamlines = () => {
     const viewer = initSTLViewer(); if (!viewer) return;
     const on = viewer.setStreamlines(!viewer.getState().streamlines);
     syncToggle('vp-streamlines', on); syncToggle('tool-streamlines', on);
+    refreshViewportStatus();
     log(`Illustrative streamline overlay ${on ? 'on. Analytic curves only, not CFD.' : 'off.'}`, on ? 'warn' : undefined);
   };
   $('vp-wireframe').addEventListener('click', toggleWireframe);

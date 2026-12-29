@@ -44,6 +44,12 @@ class GuidedWorkbenchTests(unittest.TestCase):
         self.assertIn("sessionStorage.setItem('shadovane_api_key', key)", JS)
         self.assertNotIn("localStorage.setItem('shadovane_api_key'", JS)
 
+    def test_viewport_status_syncs_with_toggles(self):
+        self.assertIn("function refreshViewportStatus()", JS)
+        self.assertGreaterEqual(JS.count("refreshViewportStatus();"), 4)
+        self.assertIn("Wireframe: ${st.wireframe ? 'ON' : 'OFF'}", JS)
+        self.assertIn("Flow: ${st.streamlines ? 'ON illustrative' : 'OFF'}", JS)
+
     def test_tour_styles_are_responsive(self):
         self.assertIn(".guided-bar", CSS)
         self.assertIn(".tour-card", CSS)
