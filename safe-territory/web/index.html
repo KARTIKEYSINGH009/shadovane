@@ -1,261 +1,221 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SHADOVANE // Safe-Territory Workbench</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/static/styles.css" />
-  </head>
-  <body>
-    <header class="topbar">
-      <div class="brand-block">
-        <span class="brand-name">SHADOVANE</span>
-        <span class="brand-tag">SAFE-TERRITORY INVERSE WORKBENCH // FORM FOLLOWS DRAG</span>
-      </div>
-      <nav class="top-links" aria-label="Project links">
-        <a href="https://github.com/KARTIKEYSINGH009/shadovane" target="_blank" rel="noreferrer">SHADOVANE REPO</a>
-        <a href="https://github.com/KARTIKEYSINGH009/aerosurrogate" target="_blank" rel="noreferrer">AEROSURROGATE</a>
-        <a href="https://github.com/KARTIKEYSINGH009/solveto" target="_blank" rel="noreferrer">SOLVETO</a>
-        <a href="https://shadovane.vercel.app" target="_blank" rel="noreferrer">LIVE SITE</a>
-      </nav>
-    </header>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shadovane / Safe Territory Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <strong>SHADOVANE</strong><span class="slash">/</span><span>Safe Territory</span>
+    <small>Inverse aero design workbench</small>
+  </div>
+  <div class="top-actions">
+    <span class="mode-pill" id="runtime-mode-banner">Loading real benchmark…</span>
+    <button type="button" class="sign-in-btn" id="sign-in-btn">Sign in</button>
+    <a class="ghost-link" href="https://github.com/KARTIKEYSINGH009/shadovane" target="_blank" rel="noreferrer">Repo</a>
+    <button class="run-btn" id="run-btn" type="button">▶ Run design</button>
+  </div>
+</header>
 
-    <!-- 30-second orientation strip: Input / Output / Proof / Limits -->
-    <section class="brief-strip" aria-label="System specification">
-      <div class="brief-cell">
-        <span class="brief-k">01 // INPUT</span>
-        <span class="brief-v">Target Cd + 8 fixed hardpoints + body &amp; wheel</span>
-        <span class="brief-s">23 DrivAerNet++ parameters (8 hardpoints + 15 aero)</span>
+
+<nav class="menubar" aria-label="Application menu">
+  <button type="button" disabled title="Planned">File</button><button type="button" disabled title="Planned">Edit</button>
+  <button type="button" class="menu-live" data-focus="viewport">View</button>
+  <button type="button" class="menu-live" data-focus="inputs">Geometry</button>
+  <button type="button" class="menu-live" data-focus="tabs">Analysis</button>
+  <button type="button" disabled title="Planned: OpenFOAM queue">Simulation</button>
+  <button type="button" disabled title="Planned">Tools</button>
+  <button type="button" disabled title="Planned">Window</button>
+  <a href="https://github.com/KARTIKEYSINGH009/shadovane/tree/main/safe-territory" target="_blank" rel="noreferrer">Help</a>
+  <span class="menu-right">Mode: Inverse optimisation · Vehicle: Fastback · Units: dataset delta</span>
+</nav>
+<div class="ribbon" aria-label="Toolbar">
+  <div class="ribbon-group"><button type="button" class="tool primary" id="ribbon-run">▶<span>Run</span></button><button type="button" class="tool" id="ribbon-reset">↺<span>Reset</span></button></div>
+  <div class="ribbon-group"><button type="button" class="tool view-tool active" data-view="Iso">⬡<span>Iso</span></button><button type="button" class="tool view-tool" data-view="Side">▭<span>Side</span></button><button type="button" class="tool view-tool" data-view="Top">▱<span>Top</span></button><button type="button" class="tool view-tool" data-view="Front">▢<span>Front</span></button></div>
+  <div class="ribbon-group"><button type="button" class="tool" disabled title="Planned: pressure field needs CFD">◐<span>Pressure</span></button><button type="button" class="tool" disabled title="Illustrative only in concept viewport">≋<span>Streamlines</span></button><button type="button" class="tool" disabled title="Planned: parametric STL render">▦<span>Wireframe</span></button></div>
+  <div class="ribbon-group"><a class="tool" id="ribbon-json" href="/static/demo-report.json" download>⇩<span>Report</span></a><button type="button" class="tool" disabled title="STL export via local API">⬢<span>Export STL</span></button></div>
+</div>
+
+<div class="access-banner" id="access-banner">
+  <strong id="access-title">Demo Desk, no sign-in needed</strong>
+  <span id="access-text">You are viewing the embedded real benchmark. Inputs are read-only. Sign in with an API key to run live generation, download reports and STL, and open saved runs.</span>
+  <button type="button" class="text-btn access-cta" id="access-cta">Sign in for full access</button>
+</div>
+<main class="layout">
+  <!-- LEFT: inputs -->
+  <aside class="panel inputs" id="inputs-panel" aria-label="Design inputs">
+    <nav class="sim-tree" aria-label="Simulation tree">
+      <h2>Simulation tree</h2>
+      <ul>
+        <li class="tree-root"><span class="tree-toggle">▾</span> Project: Safe Territory
+          <ul>
+            <li><button type="button" class="tree-item" data-focus="inputs">▸ Inputs</button></li>
+            <li><button type="button" class="tree-item" data-focus="hardpoints">▸ Platform hardpoints <small>8 fixed</small></button></li>
+            <li><button type="button" class="tree-item active" data-focus="viewport">▾ Candidates <small id="tree-candidates">5 shown</small></button>
+              <ul id="tree-candidate-list"></ul></li>
+            <li><button type="button" class="tree-item" data-focus="tabs">▸ Verification <small>CFD pending</small></button></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <h2 class="props-head">Properties</h2>
+
+    <section class="group">
+      <div class="group-head"><span>Target drag</span><output id="target-cd-label">0.220</output></div>
+      <input id="target-cd-range" type="range" min="0.195" max="0.280" step="0.001" value="0.220" aria-label="Target Cd" />
+      <div class="preset-row">
+        <button type="button" class="chip cd-preset" data-cd="0.200">0.200</button>
+        <button type="button" class="chip cd-preset" data-cd="0.210">0.210</button>
+        <button type="button" class="chip cd-preset active" data-cd="0.220">0.220</button>
+        <button type="button" class="chip cd-preset" data-cd="0.250">0.250</button>
       </div>
-      <div class="brief-cell">
-        <span class="brief-k">02 // OUTPUT</span>
-        <span class="brief-v">Diverse candidates, Cd intervals, drag tax, STL</span>
-        <span class="brief-s">DatumDual floor + MarginForge v1 perturbation survival</span>
-      </div>
-      <div class="brief-cell">
-        <span class="brief-k">03 // REAL PROOF</span>
-        <span class="brief-v">Teacher R2 0.9160 · MAE 0.00525 · conformal 90% coverage 91.6%</span>
-        <span class="brief-s">MarginForge Spearman 0.628 (surrogate-internal, not CFD)</span>
-      </div>
-      <div class="brief-cell">
-        <span class="brief-k">04 // HONEST LIMITS</span>
-        <span class="brief-v">CFD FIRST CHECK · absolute Cd not verified · ACCEPT is routing only</span>
-        <span class="brief-s" id="runtime-mode-banner">INITIALIZING ENGINE...</span>
-      </div>
+      <p class="hint" id="target-hint">Conservative floor for this platform: 0.2109. Target is reachable.</p>
     </section>
 
-    <main class="workspace">
-      <!-- Left controls -->
-      <aside class="controls-col" aria-label="Inverse design parameters">
-        <div class="section-head">
-          <span>INVERSE SPECIFICATION</span>
-          <button type="button" id="reset-hp-btn" class="btn-secondary">MEAN HP</button>
+    <section class="group">
+      <h3>Vehicle</h3>
+      <label class="field"><span>Body style</span>
+        <select id="body-select"><option value="fastback" selected>Fastback</option><option value="notchback">Notchback</option><option value="estateback">Estateback</option></select>
+      </label>
+      <label class="field"><span>Wheel type</span>
+        <select id="wheel-select"><option value="WWC" selected>WWC, covered</option><option value="WWS">WWS</option><option value="WW">WW, open</option></select>
+      </label>
+    </section>
+
+    <section class="group" id="hardpoints-group">
+      <div class="group-head"><h3>Platform hardpoints</h3><button type="button" class="text-btn" id="reset-hp-btn">Reset</button></div>
+      <p class="hint">Fixed packaging limits. Values are dataset morph deltas from the real benchmark run.</p>
+      <div id="hardpoints-container"></div>
+    </section>
+
+    <details class="advanced">
+      <summary>Run settings</summary>
+      <label class="field"><span>Candidates generated</span><input id="samples-input" type="number" min="80" max="2000" step="40" value="500" /></label>
+      <label class="field"><span>Candidates shown</span><input id="topk-input" type="number" min="2" max="12" step="1" value="6" /></label>
+    </details>
+
+    <div class="download-row" id="download-bar" hidden>
+      <a id="dl-json" class="chip" href="#" download>Report JSON</a>
+      <a id="dl-md" class="chip" href="#" target="_blank" rel="noreferrer">Results notes</a>
+    </div>
+  </aside>
+
+  <!-- CENTRE: viewport + candidates + tabs -->
+  <section class="centre">
+    <div class="panel viewport-panel">
+      <div class="viewport-head">
+        <div><strong id="viewport-title">Candidate 1</strong><span id="viewport-sub">Fastback · WWC · target Cd 0.220</span></div>
+        <div class="view-tabs" role="tablist" aria-label="Viewport">
+          <button type="button" class="active">Iso</button><button type="button">Side</button><button type="button">Top</button><button type="button">Front</button>
         </div>
+      </div>
+      <figure class="viewport">
+        <img id="viewport-img" src="/static/assets/concept-viewport.jpg" alt="Concept fastback in an aerodynamic design viewport with streamlines" />
+        <div class="view-cube" aria-hidden="true"><span class="cube-top">TOP</span><span class="cube-front">FRONT</span><span class="cube-side">SIDE</span></div>
+        <div class="axes" aria-hidden="true"><span class="axis-z">Z ↑</span><span class="axis-y">Y ↙</span><span class="axis-x">X →</span></div>
+        <div class="flow-arrow" aria-hidden="true">FLOW ⟶</div>
+        <figcaption>
+          <span class="tag">Concept viewport</span>
+          <span>Parametric STL shell pending visual render. Streamlines are illustrative, not CFD.</span>
+        </figcaption>
+      </figure>
+      <div class="candidate-head"><h3>Candidate designs</h3><span id="run-id-tag">Real benchmark run</span></div>
+      <div class="candidate-strip" id="candidates-grid"></div>
+    </div>
 
-        <div class="controls-body">
-          <div class="field">
-            <label for="target-cd-range">
-              <span>TARGET CD</span>
-              <strong id="target-cd-label">0.2200</strong>
-            </label>
-            <input id="target-cd-range" class="range" type="range" min="0.195" max="0.280" step="0.001" value="0.220" />
-            <div class="btn-row">
-              <button type="button" class="btn-secondary cd-preset" data-cd="0.200">0.200</button>
-              <button type="button" class="btn-secondary cd-preset" data-cd="0.2055">0.2055</button>
-              <button type="button" class="btn-secondary cd-preset" data-cd="0.220">0.220</button>
-              <button type="button" class="btn-secondary cd-preset" data-cd="0.250">0.250</button>
-            </div>
-          </div>
+    <div class="panel tabs-panel">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-tab="tax">Drag tax</button>
+        <button type="button" role="tab" class="tab" data-tab="proof">Proof</button>
+        <button type="button" role="tab" class="tab" data-tab="map">Territory map</button>
+      </div>
+      <div class="tab-body" id="tab-tax"></div>
+      <div class="tab-body" id="tab-proof" hidden></div>
+      <div class="tab-body" id="tab-map" hidden>
+        <p class="hint">Each point is a generated candidate. Left is closer to known cars. Amber needs CFD before any claim.</p>
+        <canvas id="territory-canvas" height="260"></canvas>
+        <div class="legend"><span><i class="dot accept"></i>Accept, trust region</span><span><i class="dot verify"></i>Verify with CFD</span><span><i class="dot reject"></i>Reject</span></div>
+      </div>
+    </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="body-select"><span>BODY STYLE</span></label>
-              <select id="body-select" class="select">
-                <option value="fastback" selected>fastback</option>
-                <option value="notchback">notchback</option>
-                <option value="estateback">estateback</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="wheel-select"><span>WHEEL TYPE</span></label>
-              <select id="wheel-select" class="select">
-                <option value="WWC" selected>WWC</option>
-                <option value="WWS">WWS</option>
-                <option value="WW">WW</option>
-              </select>
-            </div>
-          </div>
+    <div class="panel console-panel">
+      <div class="console-head"><h3>Output</h3><span id="console-state">Solver idle</span></div>
+      <pre id="output-console" aria-live="polite"></pre>
+    </div>
+  </section>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="samples-input"><span>CVAE SAMPLES</span></label>
-              <input id="samples-input" class="input" type="number" min="80" max="2000" step="40" value="400" />
-            </div>
-            <div class="field">
-              <label for="topk-input"><span>TOP CANDIDATES</span></label>
-              <input id="topk-input" class="input" type="number" min="2" max="12" step="1" value="6" />
-            </div>
-          </div>
+  <!-- RIGHT: results -->
+  <aside class="panel results" aria-label="Results">
+    <h2>Results</h2>
+    <section class="result-main">
+      <span class="kicker">Predicted Cd</span>
+      <strong class="big-number" id="kpi-top-cd">0.21897</strong>
+      <p id="kpi-top-ci">90% interval 0.2076 to 0.2303</p>
+      <span class="gate-badge" id="selected-gate">Accept · trust region only</span>
+    </section>
 
-          <div class="hp-note">8 FIXED HARDPOINTS, DATASET UNITS (DELTA IN REAL-CSV MODE)</div>
-          <div class="hp-grid" id="hardpoints-container"></div>
+    <section class="result-block">
+      <span class="kicker">Lowest reachable Cd, floor</span>
+      <strong class="mid-number" id="kpi-floor">0.2109</strong>
+      <p id="kpi-floor-sub">Conservative floor. Raw model floor 0.2022 sits below nearby real cars, so it is not certified.</p>
+    </section>
 
-          <button type="button" id="run-btn" class="btn-primary">RUN SAFE TERRITORY</button>
+    <section class="result-block">
+      <span class="kicker">Safety gate, 500 candidates</span>
+      <strong class="mid-number" id="kpi-gates">17 / 463 / 20</strong>
+      <p>Accept / verify with CFD / reject. Most designs need CFD. That is the gate doing its job.</p>
+      <div class="gate-bar" aria-hidden="true"><span id="gate-accept"></span><span id="gate-verify"></span><span id="gate-reject"></span></div>
+    </section>
 
-          <div class="btn-row" id="download-bar" style="display: none;">
-            <a id="dl-json" class="btn-secondary" href="#" download>DOWNLOAD JSON</a>
-            <a id="dl-md" class="btn-secondary" href="#" download>DOWNLOAD MD</a>
-          </div>
+    <section class="result-block">
+      <span class="kicker">Selected candidate</span>
+      <dl class="spec-list" id="selected-specs"></dl>
+    </section>
 
-          <div class="guide">
-            <div class="guide-head">HOW TO READ THIS</div>
-            <dl>
-              <dt>ACCEPT</dt>
-              <dd>Inside the calibrated surrogate trust region. Routing only, not CFD proof.</dd>
-              <dt>VERIFY_CFD</dt>
-              <dd>Plausible, but outside the trust fence. Needs an OpenFOAM run before any claim.</dd>
-              <dt>REJECT</dt>
-              <dd>Too far from training data or models disagree. The unconstrained audit must land here.</dd>
-              <dt>FLOOR</dt>
-              <dd>Conservative floor = max(raw trust-region floor, empirical q05 Cd of k=25 nearest same body/wheel train cars). Reachability uses conservative floor.</dd>
-              <dt>DRAG TAX</dt>
-              <dd>Cd change per physical hardpoint step, with aero parameters re-optimized each time.</dd>
-              <dt>90% INTERVAL</dt>
-              <dd>Split-conformal interval around predicted Cd, calibrated on held-out data.</dd>
-            </dl>
-          </div>
+    <section class="result-block" id="saved-runs-block">
+      <span class="kicker">Saved runs</span>
+      <p id="saved-runs-note">Sign in to see saved runs.</p>
+      <div id="saved-runs-list"></div>
+    </section>
+    <section class="cfd-box">
+      <span class="kicker">CFD status</span>
+      <strong>Not verified / pending</strong>
+      <p>First OpenFOAM check done. Absolute Cd is not verified yet. No candidate here is CFD-proven.</p>
+    </section>
 
-          <div class="guide">
-            <div class="guide-head">REPRODUCE LOCALLY</div>
-            <code class="guide-code">python -m api.standalone_server --port 8000</code>
-            <p class="guide-note">
-              Without a DrivAerNet++ CSV the engine runs in tagged
-              CALIBRATED_SYNTHETIC_LOCAL mode. Set SHADOVANE_CSV_PATH to run on
-              the real 4,051-design dataset. Runtime mode is shown in the
-              limits strip above, never hidden.
-            </p>
-          </div>
-        </div>
-      </aside>
+    <p class="footnote" id="honesty-text">Accept means inside the calibrated surrogate trust region only.</p>
+  </aside>
+</main>
 
-      <!-- Right outputs -->
-      <section class="output-col" aria-label="Safe territory results">
-        <div class="kpi-strip">
-          <div class="kpi-cell">
-            <span class="kpi-label">CONSERVATIVE FLOOR</span>
-            <span class="kpi-val is-amber" id="kpi-floor">--</span>
-            <span class="kpi-sub" id="kpi-floor-sub">Awaiting run</span>
-          </div>
-          <div class="kpi-cell">
-            <span class="kpi-label">UNCONSTRAINED AUDIT</span>
-            <span class="kpi-val" id="kpi-unc">--</span>
-            <span class="kpi-sub" id="kpi-unc-sub">Reward-hacking check</span>
-          </div>
-          <div class="kpi-cell">
-            <span class="kpi-label">TOP CANDIDATE CD</span>
-            <span class="kpi-val" id="kpi-top-cd">--</span>
-            <span class="kpi-sub" id="kpi-top-ci">90% conformal interval</span>
-          </div>
-          <div class="kpi-cell">
-            <span class="kpi-label">GATE ROUTING</span>
-            <span class="kpi-val" id="kpi-gates">--</span>
-            <span class="kpi-sub">ACCEPT / VERIFY / REJECT</span>
-          </div>
-          <div class="kpi-cell">
-            <span class="kpi-label">CFD VERIFICATION</span>
-            <span class="kpi-val is-amber">FIRST CHECK</span>
-            <span class="kpi-sub" id="kpi-elapsed">Surrogate routing only</span>
-          </div>
-        </div>
-
-        <section class="proof-strip" aria-label="Real proof and floor caution">
-          <article class="proof-card">
-            <span class="proof-k">GATE EXPLANATION</span>
-            <strong>92.8% VERIFY_CFD in primary real benchmark (464/500)</strong>
-            <span>Most generated cars sit outside the calibrated trust fence, so ProofBound routes them to CFD instead of accepting surrogate claims. ACCEPT means trust region only.</span>
-          </article>
-          <article class="proof-card">
-            <span class="proof-k">MARGINFORGE PROOF</span>
-            <strong>Spearman 0.628 · p=1.1e-27</strong>
-            <span>240 candidates, 96 unseen perturbations. Top-quartile degradation 0.00234 vs bottom 0.00344. Surrogate-internal proof, not CFD.</span>
-          </article>
-          <article class="proof-card floor-caution-card">
-            <span class="proof-k">FLOOR CAUTION</span>
-            <strong id="floor-caution-title">Awaiting run</strong>
-            <div class="floor-bar" aria-label="Raw versus conservative floor">
-              <span id="floor-bar-raw"></span><span id="floor-bar-cons"></span>
-            </div>
-            <span id="floor-caution-text">Raw floor, empirical q05 support, and conservative floor appear after run.</span>
-          </article>
-        </section>
-
-        <div class="mid-grid">
-          <div class="pane">
-            <div class="section-head">
-              <span>SAFE-TERRITORY MAP (OOD vs CD)</span>
-              <span id="map-thresholds">OOD ACCEPT / REJECT FENCE</span>
-            </div>
-            <div class="canvas-wrap">
-              <canvas id="territory-canvas"></canvas>
-            </div>
-            <div class="legend-bar">
-              <span class="legend-item"><span class="swatch" style="background:#ecebe6;"></span>ACCEPT (TRUST REGION)</span>
-              <span class="legend-item"><span class="swatch" style="background:#d98a2b;"></span>VERIFY_CFD</span>
-              <span class="legend-item"><span class="swatch" style="background:#c8523b;"></span>REJECT</span>
-              <span class="legend-item"><span class="swatch" style="border:1px solid #ecebe6;"></span>TOP-K SELECTED</span>
-            </div>
-          </div>
-
-          <div class="pane">
-            <div class="section-head">
-              <span>HARDPOINT DRAG TAX (RE-OPTIMIZED)</span>
-              <span>DELTA CD / STEP</span>
-            </div>
-            <div style="overflow-x:auto;">
-              <table class="tax-table">
-                <thead>
-                  <tr>
-                    <th>HARDPOINT</th>
-                    <th>STEP</th>
-                    <th>DELTA CD</th>
-                    <th>EFFECT</th>
-                  </tr>
-                </thead>
-                <tbody id="tax-tbody">
-                  <tr><td colspan="4" style="color:#5a5e66;">Run safe territory to compute trust-region drag tax.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-head">
-          <span>TOP DIVERSE CANDIDATES (MARGINFORGE v1 + PROOFBOUND + STL CHECKS)</span>
-          <span id="run-id-tag">NO RUN YET</span>
-        </div>
-        <div class="candidates-grid" id="candidates-grid"></div>
-
-        <footer class="honesty-footer">
-          <div>
-            <strong>HONEST LIMITS:</strong>
-            <span id="honesty-text">
-              ACCEPT means inside calibrated surrogate trust region only, never CFD-verified.
-              CFD first check done, absolute Cd not verified. Parametric STL is a closed shell approximation, not Class-A CAD.
-            </span>
-          </div>
-          <div>
-            MEASURED REFERENCE (DrivAerNet++ 4,051): Teacher R2 0.9160 · MAE 0.00525 · Conformal 90% +/-0.01136 · Floor ~0.2055
-          </div>
-        </footer>
-      </section>
-    </main>
-
-    <script src="/static/app.js"></script>
-  </body>
+<footer class="statusbar">
+  <span class="status-dot" id="status-dot"></span>
+  <span id="status-solver">Solver: idle</span>
+  <span id="status-mode">Mode: loading</span>
+  <span id="status-cfd">CFD: first check, absolute Cd not verified</span>
+  <span class="status-right">DrivAerNet++ 4,051 designs · R² 0.9160 · MAE 0.00525</span>
+  <a href="https://shadovane.vercel.app" target="_blank" rel="noreferrer">Showcase</a>
+</footer>
+<div class="modal-backdrop" id="sign-in-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sign-in-title">
+    <h2 id="sign-in-title">Sign in</h2>
+    <p>Full access uses an API key issued by the workbench owner. No account, no password stored here. The key stays in this browser tab only and is sent to the backend for verification.</p>
+    <label class="field"><span>API key</span><input id="api-key-input" type="password" autocomplete="off" placeholder="Paste API key" /></label>
+    <p class="hint" id="sign-in-error" role="alert"></p>
+    <div class="modal-actions">
+      <button type="button" class="chip" id="sign-in-cancel">Stay in Demo Desk</button>
+      <button type="button" class="run-btn" id="sign-in-submit">Verify and unlock</button>
+    </div>
+    <p class="hint">Recruiter? Close this. The Demo Desk already shows the real benchmark, gate, floor and honest CFD status.</p>
+  </div>
+</div>
+<script src="/static/assets.js"></script>
+<script src="/static/app.js"></script>
+</body>
 </html>

@@ -152,6 +152,8 @@ def make_handler(service: WorkbenchService, settings: Optional[Settings] = None)
                     )
                 if path == "/api/metadata":
                     return self._send_json(service.get_metadata(), head_only=head_only)
+                if path.startswith("/api/runs") and not self._authorized_write():
+                    return self._error(401, "Invalid or missing API key")
                 if path == "/api/runs":
                     raw_limit = query.get("limit", ["50"])[0]
                     try:
@@ -230,6 +232,15 @@ def make_handler(service: WorkbenchService, settings: Optional[Settings] = None)
 
         def do_POST(self):
             path = unquote(urlsplit(self.path).path)
+            if path == "/api/session/verify":
+                if not self._authorized_write():
+                    return self._error(401, "Invalid or missing API key")
+                return self._send_json({
+                    "signed_in": True,
+                    "auth_required": bool(cfg.api_key),
+                    "mode": "api_key" if cfg.api_key else "open_local",
+                    "unlocks": ["live_generation", "downloads", "saved_runs"],
+                })
             if path not in {"/api/run", "/api/geometry/stl"}:
                 return self._error(404, "Not found")
             if not self._authorized_write():

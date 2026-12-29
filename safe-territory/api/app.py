@@ -98,7 +98,9 @@ async def production_guardrails(request: Request, call_next):
             return JSONResponse({"detail": "Request body too large"}, status_code=413)
 
     is_write = request.method == "POST" and request.url.path.startswith("/api/")
-    if is_write and settings.api_key:
+    # Saved runs and downloads are signed-in only when a key is configured.
+    is_protected_read = request.method == "GET" and request.url.path.startswith("/api/runs")
+    if (is_write or is_protected_read) and settings.api_key:
         supplied = request.headers.get("X-API-Key", "")
         if not hmac.compare_digest(supplied, settings.api_key):
             return JSONResponse({"detail": "Invalid or missing API key"}, status_code=401)
@@ -159,6 +161,22 @@ def version() -> dict:
 def ready(warm: bool = Query(default=False)) -> JSONResponse:
     payload = service.readiness(warm=warm)
     return JSONResponse(payload, status_code=200 if payload["engine_ready"] else 503)
+
+
+@app.post("/api/session/verify")
+def verify_session(request: Request) -> dict:
+    """API-key sign-in check. No accounts, no passwords stored.
+
+    With SHADOVANE_API_KEY set, the middleware has already rejected a bad
+    key with 401 before this runs. Without a key, the backend is open
+    local mode and sign-in is not required.
+    """
+    return {
+        "signed_in": True,
+        "auth_required": bool(settings.api_key),
+        "mode": "api_key" if settings.api_key else "open_local",
+        "unlocks": ["live_generation", "downloads", "saved_runs"],
+    }
 
 
 @app.get("/api/metadata")

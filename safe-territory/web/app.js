@@ -1,321 +1,341 @@
-/* Shadovane Safe Territory Workbench Client */
+/* Shadovane Safe Territory Workbench: calm engineering UI, real data. */
 (function () {
-  const targetRange = document.getElementById('target-cd-range');
-  const targetLabel = document.getElementById('target-cd-label');
-  const bodySelect = document.getElementById('body-select');
-  const wheelSelect = document.getElementById('wheel-select');
-  const samplesInput = document.getElementById('samples-input');
-  const topkInput = document.getElementById('topk-input');
-  const hpContainer = document.getElementById('hardpoints-container');
-  const runBtn = document.getElementById('run-btn');
-  const resetHpBtn = document.getElementById('reset-hp-btn');
-  const runtimeBanner = document.getElementById('runtime-mode-banner');
-  const downloadBar = document.getElementById('download-bar');
-  const dlJson = document.getElementById('dl-json');
-  const dlMd = document.getElementById('dl-md');
+  const $ = (id) => document.getElementById(id);
+  const PLAIN = {
+    a_car_roof_height: 'Roof height', a_car_width: 'Car width', a_car_length: 'Car length',
+    a_car_green_house_angle: 'Greenhouse angle', d_rear_window_length: 'Rear window',
+    h_front_bumper_length: 'Front bumper', d_winscreen_length: 'Windscreen', g_trunklid_length: 'Trunk lid',
+  };
+  const ORDER = Object.keys(PLAIN);
+  let metadata = null, report = null, demoMode = false, selected = 0;
+  let signedIn = false, backendOnline = false;
+  const apiKey = () => sessionStorage.getItem('shadovane_api_key') || '';
+  const authHeaders = () => apiKey() ? { 'X-API-Key': apiKey() } : {};
 
-  let metadata = null;
-  let lastReport = null;
-  let demoMode = false;
+  const fmt = (v, d = 4) => Number(v).toFixed(d);
+  function log(msg, cls) {
+    const el = $('output-console'); if (!el) return;
+    const line = document.createElement('div'); if (cls) line.className = cls;
+    line.textContent = `[${new Date().toLocaleTimeString('en-GB')}] ${msg}`;
+    el.appendChild(line); el.scrollTop = el.scrollHeight;
+  }
+  function setStatus(solver, mode, busy) {
+    if (solver) { $('status-solver').textContent = 'Solver: ' + solver; $('console-state').textContent = 'Solver ' + solver; }
+    if (mode) $('status-mode').textContent = 'Mode: ' + mode;
+    $('status-dot').classList.toggle('busy', !!busy);
+  }
+  function applyAccess() {
+    document.body.classList.toggle('demo-locked', !signedIn);
+    document.querySelectorAll('.inputs input, .inputs select, .cd-preset, #reset-hp-btn')
+      .forEach((el) => { el.disabled = !signedIn; });
+    $('run-btn').textContent = signedIn ? '▶ Run design' : 'Sign in to run';
+    $('ribbon-run').innerHTML = signedIn ? '▶<span>Run</span>' : '🔒<span>Run</span>';
+    const btn = $('sign-in-btn');
+    btn.textContent = signedIn ? 'Signed in · Sign out' : 'Sign in';
+    btn.classList.toggle('signed-in', signedIn);
+    $('access-banner').classList.toggle('signed-in', signedIn);
+    $('access-title').textContent = signedIn ? 'Full access unlocked' : 'Demo Desk, no sign-in needed';
+    $('access-text').textContent = signedIn
+      ? 'Live generation, report and STL downloads, and saved runs are unlocked for this tab.'
+      : 'You are viewing the embedded real benchmark. Inputs are read-only. Sign in with an API key to run live generation, download reports and STL, and open saved runs.';
+    $('access-cta').hidden = signedIn;
+    $('download-bar').hidden = !signedIn;
+    if (!signedIn) { $('saved-runs-note').textContent = 'Sign in to see saved runs.'; $('saved-runs-list').innerHTML = ''; }
+    setStatus(null, signedIn ? 'signed in, live backend' : 'demo desk, embedded real benchmark', false);
+  }
+  async function loadSavedRuns() {
+    if (!signedIn) return;
+    try {
+      const r = await fetch('/api/runs?limit=8', { headers: authHeaders() });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      const runs = data.runs || [];
+      $('saved-runs-note').textContent = runs.length ? 'Click a run to load it.' : 'No saved runs yet. Run a design first.';
+      $('saved-runs-list').innerHTML = '';
+      runs.forEach((run) => {
+        const id = run.run_id || run.id || run;
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'saved-run'; b.textContent = id;
+        b.addEventListener('click', async () => {
+          const rr = await fetch(`/api/runs/${id}`, { headers: authHeaders() });
+          if (rr.ok) { renderReport(await rr.json()); log(`Loaded saved run ${id}.`, 'ok'); }
+        });
+        $('saved-runs-list').appendChild(b);
+      });
+    } catch (e) { $('saved-runs-note').textContent = 'Saved runs unavailable: ' + e.message; }
+  }
+  async function downloadAuthed(path, filename) {
+    const r = await fetch(path, { headers: authHeaders() });
+    if (!r.ok) { alert('Download failed: HTTP ' + r.status); return; }
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+  const gateLabel = (g) => g === 'ACCEPT' ? 'Accept · trust region only' : g === 'VERIFY_CFD' ? 'Verify with CFD' : 'Reject';
+  const gateClass = (g) => g === 'ACCEPT' ? 'gate-accept' : g === 'VERIFY_CFD' ? 'gate-verify' : 'gate-reject';
 
-  function renderHardpointInputs(specs) {
-    hpContainer.innerHTML = '';
-    specs.forEach((spec) => {
+  function renderHardpoints(specs) {
+    const byName = {};
+    specs.forEach((s) => { byName[s.name] = s; });
+    const box = $('hardpoints-container');
+    box.innerHTML = '';
+    ORDER.forEach((name) => {
+      const s = byName[name];
+      if (!s) return;
+      const mean = Number(s.mean);
+      const span = Math.max(30, Math.abs(mean) * 1.2);
+      const min = s.min != null && demoMode ? mean - span : (s.min ?? mean - span);
+      const max = s.max != null && demoMode ? mean + span : (s.max ?? mean + span);
       const row = document.createElement('div');
-      row.className = 'hp-item';
-      row.innerHTML = `
-        <span class="hp-label">${spec.label} <span class="hp-unit">(${spec.unit})</span></span>
-        <input class="input hp-input" type="number" step="1"
-          data-name="${spec.name}" min="${spec.min}" max="${spec.max}" value="${Math.round(spec.mean * 10) / 10}" />
-      `;
-      hpContainer.appendChild(row);
+      row.className = 'hp-row';
+      row.innerHTML = `<div class="hp-top"><label for="hp-${name}">${PLAIN[name]}</label><output id="out-${name}">${mean.toFixed(1)}</output></div>
+        <input id="hp-${name}" class="hp-input" type="range" data-name="${name}" min="${min}" max="${max}" step="0.1" value="${mean}" />`;
+      box.appendChild(row);
+      row.querySelector('input').addEventListener('input', (e) => {
+        $(`out-${name}`).textContent = Number(e.target.value).toFixed(1);
+      });
     });
   }
 
   function readHardpoints() {
     const out = {};
-    document.querySelectorAll('.hp-input').forEach((el) => {
-      out[el.dataset.name] = parseFloat(el.value);
-    });
+    document.querySelectorAll('.hp-input').forEach((el) => { out[el.dataset.name] = parseFloat(el.value); });
     return out;
   }
 
-  function drawTerritoryMap(report) {
-    const canvas = document.getElementById('territory-canvas');
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(300, Math.floor(rect.width));
-    const h = 290;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    const ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
+  function selectCandidate(i) {
+    selected = i;
+    const c = report.top_candidates[i];
+    if (!c) return;
+    document.querySelectorAll('.cand').forEach((el, j) => el.classList.toggle('selected', j === i));
+    document.querySelectorAll('#tree-candidate-list .tree-item').forEach((el, j) => el.classList.toggle('active', j === i));
+    $('viewport-title').textContent = `Candidate ${c.rank}${i === 0 ? ' (best)' : ''}`;
+    $('viewport-sub').textContent = `${cap(report.body)} · ${report.wheel} · target Cd ${fmt(report.target_cd, 3)}`;
+    $('kpi-top-cd').textContent = fmt(c.ensemble_cd, 5);
+    $('kpi-top-ci').textContent = `90% interval ${fmt(c.conformal_90[0])} to ${fmt(c.conformal_90[1])}. Target ${fmt(report.target_cd, 3)}, difference ${fmt(Math.abs(c.ensemble_cd - report.target_cd), 5)}.`;
+    const badge = $('selected-gate');
+    badge.textContent = gateLabel(c.gate);
+    badge.className = 'gate-badge' + (c.gate === 'VERIFY_CFD' ? ' verify' : c.gate === 'REJECT' ? ' reject' : '');
+    const g = c.geometry_checks || {};
+    $('selected-specs').innerHTML = [
+      ['Margin survival', `${Math.round(c.margin_survival * 100)}% of perturbations`],
+      ['Distance from known cars', fmt(c.ood_distance, 2)],
+      ['Model disagreement', fmt(c.disagreement, 5)],
+      ['STL shell check', g.all_checks_pass ? `Pass, ${g.triangle_count} triangles` : 'Check needed'],
+      ['CFD verified', 'No, surrogate only'],
+    ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-    ctx.fillStyle = '#0A0C0F';
-    ctx.fillRect(0, 0, w, h);
-
-    const padL = 54, padR = 18, padT = 20, padB = 34;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
-
-    const pts = report.territory_map || [];
-    const th = report.trust.thresholds;
-    const floorCd = report.datumdual.floor.raw_floor_cd ?? report.datumdual.floor.trust_region_floor_cd;
-    const conservativeCd = report.datumdual.floor.conservative_floor_cd ?? floorCd;
-    const targetCd = report.target_cd;
-
-    const allOods = pts.map((p) => p.ood).concat([th.ood_accept, th.ood_verify, 0.5]);
-    const allCds = pts.map((p) => p.ensemble_cd).concat([floorCd, conservativeCd, targetCd]);
-
-    const xMin = Math.max(0, Math.min(...allOods) - 0.15);
-    const xMax = Math.max(...allOods) + 0.2;
-    const yMin = Math.min(...allCds) - 0.008;
-    const yMax = Math.max(...allCds) + 0.008;
-
-    const sx = (v) => padL + ((v - xMin) / Math.max(xMax - xMin, 1e-4)) * plotW;
-    const sy = (v) => padT + plotH - ((v - yMin) / Math.max(yMax - yMin, 1e-4)) * plotH;
-
-    // Subtle hairline grid
-    ctx.strokeStyle = '#181B21';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const gy = padT + (plotH * i) / 4;
-      ctx.beginPath();
-      ctx.moveTo(padL, gy);
-      ctx.lineTo(w - padR, gy);
-      ctx.stroke();
-    }
-
-    // OOD Accept & Reject vertical fence lines
-    const drawVLine = (val, color, label, labelSide, labelY) => {
-      const x = sx(val);
-      if (x < padL || x > w - padR) return;
-      ctx.strokeStyle = color;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(x, padT);
-      ctx.lineTo(x, padT + plotH);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = color;
-      ctx.font = '500 9.5px "IBM Plex Mono", monospace';
-      // Fences sit close together: put the accept label left of its line and
-      // stagger the two labels vertically so they never collide.
-      ctx.textAlign = labelSide === 'left' ? 'right' : 'left';
-      ctx.fillText(label, labelSide === 'left' ? x - 5 : x + 5, labelY);
-      ctx.textAlign = 'left';
-    };
-    drawVLine(th.ood_accept, '#8A8D93', `OOD ACC ${th.ood_accept.toFixed(2)}`, 'left', padT + 11);
-    drawVLine(th.ood_verify, '#C8523B', `REJ ${th.ood_verify.toFixed(2)}`, 'right', padT + 24);
-
-    // Floor & Target horizontal lines
-    const drawHLine = (val, color, label) => {
-      const y = sy(val);
-      if (y < padT || y > padT + plotH) return;
-      ctx.strokeStyle = color;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(w - padR, y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = color;
-      ctx.font = '500 9.5px "IBM Plex Mono", monospace';
-      ctx.fillText(label, padL + 6, y - 4);
-    };
-    drawHLine(floorCd, '#8A8D93', `RAW FLOOR ${floorCd.toFixed(4)}`);
-    drawHLine(conservativeCd, '#D98A2B', `CONS FLOOR ${conservativeCd.toFixed(4)}`);
-    drawHLine(targetCd, '#ECEBE6', `TARGET ${targetCd.toFixed(4)}`);
-
-    // Scatter points
-    pts.forEach((p) => {
-      const x = sx(p.ood);
-      const y = sy(p.ensemble_cd);
-      const color = p.gate === 'ACCEPT' ? '#ECEBE6' : p.gate === 'VERIFY_CFD' ? '#D98A2B' : '#C8523B';
-      ctx.fillStyle = color;
-      ctx.globalAlpha = p.is_top ? 1.0 : 0.65;
-      const r = p.is_top ? 4.5 : 2.5;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      if (p.is_top) {
-        ctx.strokeStyle = '#08090B';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x - r, y - r, r * 2, r * 2);
-      }
-    });
-    ctx.globalAlpha = 1.0;
-
-    // Axes & tick labels
-    ctx.strokeStyle = '#353A44';
-    ctx.strokeRect(padL, padT, plotW, plotH);
-    ctx.fillStyle = '#8A8D93';
-    ctx.font = '400 10px "IBM Plex Mono", monospace';
-    ctx.fillText(yMax.toFixed(3), 6, padT + 8);
-    ctx.fillText(((yMin + yMax) / 2).toFixed(3), 6, padT + plotH / 2 + 3);
-    ctx.fillText(yMin.toFixed(3), 6, padT + plotH);
-    ctx.fillText(`5-NN OOD (${xMin.toFixed(2)} -> ${xMax.toFixed(2)})`, padL, h - 10);
+  function renderTax() {
+    const items = [...report.datumdual.hardpoint_drag_tax].sort((a, b) => Math.abs(b.cd_per_step) - Math.abs(a.cd_per_step));
+    const max = Math.max(...items.map((i) => Math.abs(i.cd_per_step)), 1e-9);
+    $('tab-tax').innerHTML = `<p class="hint">What one hardpoint step costs or saves in Cd, with the aero shape re-optimised each time. Relief lowers drag, penalty raises it. Surrogate estimate, not CFD.</p>` +
+      items.map((it) => {
+        const relief = it.cd_per_step < 0;
+        const w = Math.max(3, Math.abs(it.cd_per_step) / max * 48);
+        const style = relief ? `right:50%;width:${w}%` : `left:50%;width:${w}%`;
+        return `<div class="tax-row">
+          <div class="tax-name">${PLAIN[it.name] || it.label}<small>step +${it.step_physical} ${it.unit}</small></div>
+          <div class="tax-bar"><i class="${relief ? 'relief' : 'penalty'}" style="${style}"></i></div>
+          <div class="tax-val"><b class="${relief ? 'relief-t' : 'penalty-t'}">${relief ? 'Drag relief' : 'Drag penalty'}</b>${it.cd_per_step >= 0 ? '+' : ''}${fmt(it.cd_per_step, 5)} Cd</div>
+        </div>`;
+      }).join('');
   }
 
-  function renderReport(report) {
-    lastReport = report;
+  function renderProof() {
     const fl = report.datumdual.floor;
     const unc = fl.unconstrained_floor_check;
-    const gc = report.trust.generated.gate_counts;
-    const top1 = report.top_candidates[0];
-    const runId = report.meta.run_id;
-
-    const rawFloor = fl.raw_floor_cd ?? fl.trust_region_floor_cd;
-    const consFloor = fl.conservative_floor_cd ?? rawFloor;
-    document.getElementById('kpi-floor').textContent = consFloor.toFixed(4);
-    document.getElementById('kpi-floor-sub').textContent =
-      `Raw ${rawFloor.toFixed(4)} · empirical q05 ${(fl.empirical_local_q05_cd ?? consFloor).toFixed(4)} · Gate ${fl.trust_region_gate}` +
-      (fl.floor_caution ? ' · FLOOR CAUTION, CFD-verify' : ' · not certified');
-    document.getElementById('floor-caution-title').textContent = fl.floor_caution
-      ? `CAUTION: raw ${rawFloor.toFixed(4)} below support`
-      : `Raw ${rawFloor.toFixed(4)} · conservative ${consFloor.toFixed(4)}`;
-    document.getElementById('floor-caution-text').textContent =
-      `k=${fl.empirical_k || 25} nearest same body/wheel: min ${(fl.empirical_local_min_cd ?? rawFloor).toFixed(4)}, q05 ${(fl.empirical_local_q05_cd ?? consFloor).toFixed(4)}. Conservative = max(raw, q05). Reachable: ${report.datumdual.target_reachable_conservative}. Not certified, CFD absolute not verified.`;
-    const barMin = Math.min(rawFloor, consFloor, report.target_cd) - 0.004;
-    const barMax = Math.max(rawFloor, consFloor, report.target_cd) + 0.004;
-    const pct = (v) => `${Math.max(0, Math.min(100, ((v - barMin) / (barMax - barMin)) * 100))}%`;
-    document.getElementById('floor-bar-raw').style.width = pct(rawFloor);
-    document.getElementById('floor-bar-cons').style.left = pct(consFloor);
-
-    document.getElementById('kpi-unc').textContent = `${unc.gate}`;
-    document.getElementById('kpi-unc-sub').textContent =
-      `Stu ${unc.student_cd.toFixed(4)} / Ens ${unc.ensemble_cd.toFixed(4)}` +
-      (fl.reward_hacking_caught ? ' · hacking caught' : '');
-
-    if (top1) {
-      document.getElementById('kpi-top-cd').textContent = top1.ensemble_cd.toFixed(5);
-      document.getElementById('kpi-top-ci').textContent =
-        `90% CI [${top1.conformal_90[0].toFixed(4)}, ${top1.conformal_90[1].toFixed(4)}]`;
-    }
-
-    document.getElementById('kpi-gates').textContent = `${gc.ACCEPT} / ${gc.VERIFY_CFD} / ${gc.REJECT}`;
-    document.querySelector('.kpi-strip .kpi-cell:nth-child(4) .kpi-sub').textContent = `ACCEPT / VERIFY / REJECT · ${(100 * gc.VERIFY_CFD / Math.max(1, gc.ACCEPT + gc.VERIFY_CFD + gc.REJECT)).toFixed(1)}% VERIFY this run`;
-    const modeShort = report.meta.runtime_mode === 'REAL_DRIVAERNET_CSV' ? 'REAL CSV' : 'SYNTHETIC LOCAL';
-    document.getElementById('kpi-elapsed').textContent =
-      `${(report.meta.elapsed_ms / 1000).toFixed(1)}s run · ${modeShort}`;
-    document.getElementById('run-id-tag').textContent = runId;
-    document.getElementById('honesty-text').textContent = report.honesty;
-    document.getElementById('map-thresholds').textContent =
-      `OOD ACC <= ${report.trust.thresholds.ood_accept.toFixed(2)} · REJ > ${report.trust.thresholds.ood_verify.toFixed(2)}`;
-
-    dlJson.href = demoMode ? '/static/demo-report.json' : `/api/runs/${runId}/report.json`;
-    dlMd.href = demoMode ? 'https://github.com/KARTIKEYSINGH009/shadovane/blob/main/safe-territory/REAL_DATA_RESULTS.md' : `/api/runs/${runId}/report.md`;
-    downloadBar.style.display = 'flex';
-
-    // Drag-tax table
-    const tbody = document.getElementById('tax-tbody');
-    tbody.innerHTML = '';
-    report.datumdual.hardpoint_drag_tax.forEach((it) => {
-      const sign = it.cd_per_step >= 0 ? '+' : '';
-      const cls = it.cd_per_step >= 0 ? 'tax-penalty' : 'tax-relief';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${it.label}</td>
-        <td>+${it.step_physical} ${it.unit}</td>
-        <td class="${cls}">${sign}${it.cd_per_step.toFixed(5)}</td>
-        <td class="${cls}">${it.direction}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    // Candidate cards
-    const grid = document.getElementById('candidates-grid');
-    grid.innerHTML = '';
-    report.top_candidates.forEach((c) => {
-      const g = c.geometry_checks;
-      const card = document.createElement('article');
-      card.className = 'cand-card';
-      card.innerHTML = `
-        <div class="cand-head">
-          <span class="cand-rank">CANDIDATE #${c.rank} (IDX ${c.index})</span>
-          <span class="gate-badge gate-${c.gate}">${c.gate}</span>
-        </div>
-        <div class="cand-cd">Cd ${c.ensemble_cd.toFixed(5)}</div>
-        <div class="cand-metrics">
-          <div>90% CONFORMAL<strong>[${c.conformal_90[0].toFixed(4)}, ${c.conformal_90[1].toFixed(4)}]</strong></div>
-          <div>MARGIN SURVIVAL<strong>${(c.margin_survival * 100).toFixed(0)}% (std ${c.perturbation_cd_std.toFixed(4)})</strong></div>
-          <div>5-NN OOD<strong>${c.ood_distance.toFixed(3)}</strong></div>
-          <div>DISAGREEMENT<strong>${c.disagreement.toFixed(5)}</strong></div>
-          <div>STL WATERTIGHT CHECK<strong>${g ? (g.all_checks_pass ? 'PASS' : 'CHECK') : 'N/A'} (${g ? g.triangle_count : 0} tris)</strong></div>
-          <div>CFD VERIFIED<strong>NO (SURROGATE ONLY)</strong></div>
-        </div>
-        <div class="cand-note">${c.gate_reason}</div>
-        <div class="btn-row">
-          ${demoMode ? '<span class="btn-secondary">STL VIA LOCAL API</span>' : `<a class="btn-secondary" href="/api/runs/${runId}/candidates/${c.rank}/stl" download>EXPORT STL</a>`}
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-
-    drawTerritoryMap(report);
+    $('tab-proof').innerHTML = `<div class="proof-grid">
+      <article class="proof-card"><span class="kicker">Surrogate judge</span><strong>R² 0.9160 · MAE 0.00525</strong><p>Test set of real DrivAerNet++ cars. 90% interval coverage 91.6%.</p></article>
+      <article class="proof-card"><span class="kicker">Margin ranking</span><strong>Spearman 0.653</strong><p>Safer-ranked candidates degrade less under unseen perturbations. Surrogate-internal, not CFD.</p></article>
+      <article class="proof-card"><span class="kicker">Floor caution</span><strong>${fmt(fl.conservative_floor_cd)} conservative</strong><p>Raw floor ${fmt(fl.raw_floor_cd)} is below nearby real cars (min ${fmt(fl.empirical_local_min_cd)}), so reachability uses the conservative floor. Not certified.</p></article>
+      <article class="proof-card"><span class="kicker">Reward-hacking audit</span><strong>${unc.gate}</strong><p>Unconstrained optimiser claims Cd ${fmt(unc.student_cd)}; the gate rejects it. Ensemble reads ${fmt(unc.ensemble_cd)}.</p></article>
+      <article class="proof-card"><span class="kicker">OpenFOAM first check</span><strong>Known car +7.3% Cd error</strong><p>Pipeline runs end to end. Absolute Cd not verified. Mesh convergence, boundary layers and rotating wheels still pending.</p></article>
+      <article class="proof-card"><span class="kicker">Geometry</span><strong>Watertight parametric shell</strong><p>All 23 parameters mapped, dimension error 0.0 mm. Not Class-A CAD, not a DrivAer morph.</p></article>
+    </div>`;
   }
 
-  async function runTerritory() {
-    runBtn.disabled = true;
-    runBtn.textContent = 'RUNNING INVERSE PIPELINE...';
+  function drawMap() {
+    const canvas = $('territory-canvas');
+    if (!canvas || !report) return;
+    const w = canvas.clientWidth || 700, h = 260, dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#0a0d12'; ctx.fillRect(0, 0, w, h);
+    const pts = report.territory_map || [];
+    if (!pts.length) return;
+    const pad = { l: 52, r: 16, t: 16, b: 34 };
+    const xs = pts.map((p) => p.ood), ys = pts.map((p) => p.ensemble_cd);
+    const x0 = Math.min(...xs) - .08, x1 = Math.max(...xs) + .08;
+    const y0 = Math.min(...ys, report.target_cd) - .006, y1 = Math.max(...ys, report.target_cd) + .006;
+    const sx = (v) => pad.l + (v - x0) / (x1 - x0) * (w - pad.l - pad.r);
+    const sy = (v) => pad.t + (y1 - v) / (y1 - y0) * (h - pad.t - pad.b);
+    ctx.strokeStyle = '#232b37'; ctx.strokeRect(pad.l, pad.t, w - pad.l - pad.r, h - pad.t - pad.b);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#eef1f5';
+    ctx.beginPath(); ctx.moveTo(pad.l, sy(report.target_cd)); ctx.lineTo(w - pad.r, sy(report.target_cd)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#9aa6b4'; ctx.font = '12px Inter,sans-serif';
+    ctx.fillText(`Target ${fmt(report.target_cd, 3)}`, pad.l + 8, sy(report.target_cd) - 7);
+    ctx.fillText('Closer to known cars →', pad.l, h - 10);
+    ctx.fillText(fmt(y1, 3), 8, pad.t + 10); ctx.fillText(fmt(y0, 3), 8, h - pad.b);
+    pts.forEach((p) => {
+      ctx.fillStyle = p.gate === 'ACCEPT' ? '#eef1f5' : p.gate === 'VERIFY_CFD' ? '#f59e0b' : '#e06c5a';
+      ctx.globalAlpha = p.is_top ? 1 : .55;
+      ctx.beginPath(); ctx.arc(sx(p.ood), sy(p.ensemble_cd), p.is_top ? 4 : 2.4, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function renderReport(r) {
+    report = r;
+    const fl = r.datumdual.floor, gc = r.trust.generated.gate_counts;
+    const total = gc.ACCEPT + gc.VERIFY_CFD + gc.REJECT;
+    $('kpi-floor').textContent = fmt(fl.conservative_floor_cd);
+    $('kpi-floor-sub').textContent = `Conservative floor. Raw model floor ${fmt(fl.raw_floor_cd)} sits below nearby real cars, so it is not certified.`;
+    $('target-hint').textContent = `Conservative floor for this platform: ${fmt(fl.conservative_floor_cd)}. ` +
+      (r.target_cd >= fl.conservative_floor_cd ? 'Target is reachable.' : 'Target is below the floor, not reachable on this platform.');
+    $('kpi-gates').textContent = `${gc.ACCEPT} / ${gc.VERIFY_CFD} / ${gc.REJECT}`;
+    $('gate-accept').style.width = (gc.ACCEPT / total * 100) + '%';
+    $('gate-verify').style.width = (gc.VERIFY_CFD / total * 100) + '%';
+    $('gate-reject').style.width = (gc.REJECT / total * 100) + '%';
+    $('run-id-tag').textContent = demoMode ? 'Embedded real benchmark run' : `Run ${r.meta.run_id}`;
+    $('honesty-text').textContent = 'Accept means inside the calibrated surrogate trust region only. CFD first check done, absolute Cd not verified.';
+    const grid = $('candidates-grid');
+    grid.innerHTML = '';
+    r.top_candidates.slice(0, 5).forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cand' + (i === 0 ? ' selected' : '');
+      b.innerHTML = `<img src="${(window.SHADOVANE_ASSETS||{})['candidate-'+(i+1)] || `/static/assets/candidate-${i + 1}.jpg`}" alt="Candidate ${c.rank} concept thumbnail" />
+        <span class="cand-name">Candidate ${c.rank}${i === 0 ? ' (best)' : ''}</span>
+        <span class="cand-cd">Cd ${fmt(c.ensemble_cd, 5)}</span>
+        <span class="cand-gate ${gateClass(c.gate)}">${gateLabel(c.gate)}</span>`;
+      b.addEventListener('click', () => selectCandidate(i));
+      grid.appendChild(b);
+    });
+    $('dl-json').onclick = (e) => { e.preventDefault(); downloadAuthed(`/api/runs/${r.meta.run_id}/report.json`, `${r.meta.run_id}.json`); };
+    $('dl-md').onclick = (e) => { e.preventDefault(); downloadAuthed(`/api/runs/${r.meta.run_id}/report.md`, `${r.meta.run_id}.md`); };
+    $('download-bar').hidden = !signedIn;
+    const tree = $('tree-candidate-list'); tree.innerHTML = '';
+    r.top_candidates.slice(0, 5).forEach((c, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tree-item';
+      b.textContent = `Candidate ${c.rank} · Cd ${fmt(c.ensemble_cd, 5)} · ${c.gate}`;
+      b.addEventListener('click', () => selectCandidate(i));
+      li.appendChild(b); tree.appendChild(li);
+    });
+    $('tree-candidates').textContent = `${Math.min(5, r.top_candidates.length)} shown`;
+    log(`Report loaded: target Cd ${fmt(r.target_cd, 3)}, ${cap(r.body)} ${r.wheel}, gate ${gc.ACCEPT}/${gc.VERIFY_CFD}/${gc.REJECT}.`, 'ok');
+    log(`Floor: raw ${fmt(fl.raw_floor_cd)} below empirical support, conservative ${fmt(fl.conservative_floor_cd)} used. Not certified.`, 'warn');
+    log('CFD: first check only, absolute Cd not verified. ACCEPT is trust-region routing.', 'warn');
+    setStatus('idle', demoMode ? 'demo, embedded real benchmark' : 'live API', false);
+    selectCandidate(0); renderTax(); renderProof(); drawMap();
+  }
+
+  async function runDesign() {
+    const btn = $('run-btn');
+    if (!signedIn) { openSignIn(); log('Run is signed-in only. Demo Desk stays read-only.', 'warn'); return; }
+    btn.disabled = true; btn.textContent = 'Running…'; setStatus('running inverse pipeline', 'live API', true); log('Inverse pipeline started: cVAE generation, ensemble re-rank, ProofBound gate.');
     try {
       const res = await fetch('/api/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({
-          target_cd: parseFloat(targetRange.value),
-          body: bodySelect.value,
-          wheel: wheelSelect.value,
-          hardpoints: readHardpoints(),
-          n_samples: parseInt(samplesInput.value, 10) || 400,
-          top_k: parseInt(topkInput.value, 10) || 6,
-          compute_drag_tax: true,
+          target_cd: parseFloat($('target-cd-range').value), body: $('body-select').value,
+          wheel: $('wheel-select').value, hardpoints: readHardpoints(),
+          n_samples: parseInt($('samples-input').value, 10) || 500,
+          top_k: parseInt($('topk-input').value, 10) || 6, compute_drag_tax: true,
         }),
       });
       if (!res.ok) throw new Error(await res.text());
-      const data = await res.json();
-      renderReport(data);
-    } catch (err) {
-      if (!demoMode) alert('Run failed: ' + err.message);
-    } finally {
-      runBtn.disabled = false;
-      runBtn.textContent = 'RUN SAFE TERRITORY';
-    }
+      renderReport(await res.json()); loadSavedRuns();
+    } catch (e) { alert('Run failed: ' + e.message); }
+    finally { btn.disabled = false; applyAccess(); setStatus('idle', null, false); }
   }
 
-  targetRange.addEventListener('input', () => {
-    targetLabel.textContent = parseFloat(targetRange.value).toFixed(4);
+  $('target-cd-range').addEventListener('input', (e) => {
+    $('target-cd-label').textContent = fmt(e.target.value, 3);
+    document.querySelectorAll('.cd-preset').forEach((b) => b.classList.toggle('active', b.dataset.cd === fmt(e.target.value, 3)));
   });
+  document.querySelectorAll('.cd-preset').forEach((b) => b.addEventListener('click', () => {
+    $('target-cd-range').value = b.dataset.cd;
+    $('target-cd-range').dispatchEvent(new Event('input'));
+  }));
+  document.querySelectorAll('.view-tabs button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.view-tabs button').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
+    t.classList.add('active');
+    ['tax', 'proof', 'map'].forEach((k) => { $(`tab-${k}`).hidden = k !== t.dataset.tab; });
+    if (t.dataset.tab === 'map') drawMap();
+  }));
+  $('reset-hp-btn').addEventListener('click', () => { if (metadata) renderHardpoints(metadata.hardpoints); });
+  $('run-btn').addEventListener('click', runDesign);
+  addEventListener('resize', drawMap);
 
-  document.querySelectorAll('.cd-preset').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      targetRange.value = btn.dataset.cd;
-      targetLabel.textContent = parseFloat(btn.dataset.cd).toFixed(4);
-    });
+  $('ribbon-run').addEventListener('click', runDesign);
+  $('ribbon-reset').addEventListener('click', () => { if (metadata) { renderHardpoints(metadata.hardpoints); log('Hardpoints reset to benchmark means.'); } });
+  document.querySelectorAll('.view-tool').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.view-tool').forEach((x) => x.classList.remove('active')); b.classList.add('active');
+    document.querySelectorAll('.view-tabs button').forEach((x) => x.classList.toggle('active', x.textContent === b.dataset.view));
+    log(`Viewport: ${b.dataset.view}. Concept viewport, parametric STL render pending.`);
+  }));
+  document.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => {
+    const target = { inputs: 'inputs-panel', hardpoints: 'hardpoints-group', viewport: 'candidates-grid', tabs: 'tab-tax' }[b.dataset.focus];
+    const el = target && $(target); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  if (window.SHADOVANE_ASSETS) $('viewport-img').src = window.SHADOVANE_ASSETS['concept-viewport'];
+  function openSignIn() { $('sign-in-modal').hidden = false; $('sign-in-error').textContent = backendOnline ? '' : 'Backend is not deployed on this demo host yet, so sign-in cannot verify here. Demo Desk remains fully readable.'; $('api-key-input').focus(); }
+  function closeSignIn() { $('sign-in-modal').hidden = true; }
+  $('sign-in-btn').addEventListener('click', () => {
+    if (signedIn) { signedIn = false; sessionStorage.removeItem('shadovane_api_key'); applyAccess(); log('Signed out. Back to Demo Desk.'); }
+    else openSignIn();
   });
-
-  resetHpBtn.addEventListener('click', () => {
-    if (metadata) renderHardpointInputs(metadata.hardpoints);
+  $('access-cta').addEventListener('click', openSignIn);
+  $('sign-in-cancel').addEventListener('click', closeSignIn);
+  $('sign-in-modal').addEventListener('click', (e) => { if (e.target.id === 'sign-in-modal') closeSignIn(); });
+  $('sign-in-submit').addEventListener('click', async () => {
+    const key = $('api-key-input').value.trim();
+    if (!key) { $('sign-in-error').textContent = 'Paste the API key first.'; return; }
+    $('sign-in-submit').disabled = true;
+    try {
+      const r = await fetch('/api/session/verify', { method: 'POST', headers: { 'X-API-Key': key } });
+      if (r.status === 401) throw new Error('That API key was rejected by the backend.');
+      if (!r.ok) throw new Error('Backend not reachable on this host (HTTP ' + r.status + '). Sign-in needs the deployed backend.');
+      sessionStorage.setItem('shadovane_api_key', key);
+      signedIn = true; demoMode = false; backendOnline = true;
+      closeSignIn(); applyAccess(); loadSavedRuns();
+      log('Signed in with API key. Live generation, downloads and saved runs unlocked.', 'ok');
+      if (!metadata || !metadata.hardpoints || !metadata.hardpoints[0].label) {
+        const meta = await fetch('/api/metadata').then((x) => x.json()).catch(() => null);
+        if (meta) { metadata = meta; renderHardpoints(meta.hardpoints); applyAccess(); }
+      }
+    } catch (e) { $('sign-in-error').textContent = e.message; }
+    finally { $('sign-in-submit').disabled = false; }
   });
-
-  runBtn.addEventListener('click', runTerritory);
-  window.addEventListener('resize', () => {
-    if (lastReport) drawTerritoryMap(lastReport);
-  });
-
-  // Boot: load metadata and run initial 0.22 fastback WWC check
+  log('Shadovane workbench initialised. Loading benchmark report…');
   fetch('/api/metadata')
-    .then((r) => { if (!r.ok) throw new Error('API offline'); return r.json(); })
-    .then((meta) => {
-      metadata = meta;
-      runtimeBanner.textContent = `MODE: ${meta.runtime_mode}`;
-      renderHardpointInputs(meta.hardpoints);
-      return runTerritory();
+    .then((r) => { if (!r.ok) throw new Error('offline'); return r.json(); })
+    .then(async (meta) => {
+      metadata = meta; backendOnline = true;
+      $('runtime-mode-banner').textContent = 'Demo Desk · real benchmark';
+      renderHardpoints(meta.hardpoints);
+      // Recruiter lands in Demo Desk. Only a verified key unlocks live work.
+      const demo = await fetch('/static/demo-report.json').then((r) => r.json());
+      demoMode = true; renderReport(demo);
+      if (apiKey()) {
+        const v = await fetch('/api/session/verify', { method: 'POST', headers: authHeaders() }).catch(() => null);
+        if (v && v.ok) { signedIn = true; demoMode = false; log('Session restored for this tab.', 'ok'); loadSavedRuns(); }
+        else sessionStorage.removeItem('shadovane_api_key');
+      }
+      applyAccess();
     })
-    .catch(() => fetch('/static/demo-report.json').then((r) => r.json()).then((report) => {
+    .catch(() => fetch('/static/demo-report.json').then((r) => r.json()).then((r) => {
       demoMode = true;
-      runtimeBanner.textContent = 'DEMO MODE: API OFFLINE · EMBEDDED REAL BENCHMARK REPORT';
-      const specs = Object.entries(report.hardpoints_physical).map(([name, mean]) => ({name, label:name, unit:'dataset', min:mean-100, max:mean+100, mean}));
-      metadata = {hardpoints: specs};
-      renderHardpointInputs(specs);
-      renderReport(report);
-    }).catch((err) => { runtimeBanner.textContent = `DEMO LOAD ERROR: ${err.message}`; }));
+      $('runtime-mode-banner').textContent = 'Demo mode · embedded real benchmark';
+      metadata = { hardpoints: Object.entries(r.hardpoints_physical).map(([name, mean]) => ({ name, mean })) };
+      renderHardpoints(metadata.hardpoints);
+      renderReport(r); applyAccess();
+      log('Static demo host: backend not deployed here. Sign-in unlocks when backend is live.', 'warn');
+    }).catch((e) => { $('runtime-mode-banner').textContent = 'Benchmark load failed: ' + e.message; }));
 })();
