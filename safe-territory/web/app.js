@@ -12,6 +12,79 @@
   const apiKey = () => sessionStorage.getItem('shadovane_api_key') || '';
   const authHeaders = () => apiKey() ? { 'X-API-Key': apiKey() } : {};
 
+  /* Real STL viewport: embedded demo shells, backend shells when signed in. */
+  let stlViewer = null;
+  const stlCache = new Map();
+  const embeddedSTL = (rank) => {
+    const assets = window.SHADOVANE_STL_ASSETS;
+    return assets && assets.candidates ? assets.candidates[String(rank)] : null;
+  };
+  function setViewportStatus(text) { const el = $('viewport-status'); if (el) el.textContent = text; }
+  function initSTLViewer() {
+    if (stlViewer || !window.ShadovaneSTLViewer) return stlViewer;
+    stlViewer = window.ShadovaneSTLViewer.create($('stl-canvas'), {
+      onError: (msg) => setViewportStatus(msg + ' Candidate data below still works.'),
+      onView: (name) => {
+        document.querySelectorAll('.view-tabs button').forEach((x) => x.classList.toggle('active', x.dataset.view === name));
+        document.querySelectorAll('.view-tool').forEach((x) => x.classList.toggle('active', x.dataset.view === name));
+      },
+      onLoad: (mesh, meta) => {
+        const d = mesh.dimensions;
+        setViewportStatus(
+          `Candidate ${meta.rank || ''} STL shell · ${mesh.triangleCount} triangles · ` +
+          `${d.length.toFixed(2)} × ${d.width.toFixed(2)} × ${d.height.toFixed(2)} m · drag to orbit`
+        );
+      },
+    });
+    return stlViewer;
+  }
+  async function loadCandidateGeometry(c) {
+    const viewer = initSTLViewer();
+    if (!viewer || !c) return;
+    const runId = report && report.meta ? report.meta.run_id : 'demo';
+    const key = `${runId}:${c.rank}`;
+    try {
+      if (stlCache.has(key)) { viewer.loadSTL(stlCache.get(key), { rank: c.rank }); return; }
+      if (signedIn && !demoMode) {
+        setViewportStatus(`Loading candidate ${c.rank} STL from backend…`);
+        const r = await fetch(`/api/runs/${runId}/candidates/${c.rank}/stl`, { headers: authHeaders() });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        stlCache.set(key, bytes);
+        viewer.loadSTL(bytes, { rank: c.rank });
+        drawCandidateSilhouettes();
+        return;
+      }
+      const asset = embeddedSTL(c.rank);
+      if (!asset) throw new Error('embedded STL missing for rank ' + c.rank);
+      stlCache.set(key, asset.stl_base64);
+      viewer.loadSTL(asset.stl_base64, { rank: c.rank });
+    } catch (e) {
+      setViewportStatus(`Candidate ${c.rank} STL failed to load: ${e.message}`);
+      log(`STL viewport: candidate ${c.rank} geometry failed (${e.message}). Results unchanged.`, 'warn');
+    }
+  }
+  function drawCandidateSilhouettes() {
+    if (!window.ShadovaneSTLViewer || !report) return;
+    document.querySelectorAll('.cand canvas[data-rank]').forEach((canvas) => {
+      const rank = Number(canvas.dataset.rank);
+      const asset = embeddedSTL(rank);
+      const runId = report.meta ? report.meta.run_id : 'demo';
+      const cached = stlCache.get(`${runId}:${rank}`);
+      const source = cached || (asset && demoMode ? asset.stl_base64 : null);
+      if (!source) return;
+      try {
+        const mesh = window.ShadovaneSTLViewer.parseSTL(source);
+        window.ShadovaneSTLViewer.drawSilhouette(canvas, mesh, rank === report.top_candidates[selected].rank);
+      } catch (e) { /* card text remains readable without silhouette */ }
+    });
+  }
+  function syncToggle(id, on) {
+    const el = $(id); if (!el) return;
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.classList.toggle('active', !!on);
+  }
+
   const fmt = (v, d = 4) => Number(v).toFixed(d);
   function log(msg, cls) {
     const el = $('output-console'); if (!el) return;
@@ -119,12 +192,16 @@
     badge.className = 'gate-badge' + (c.gate === 'VERIFY_CFD' ? ' verify' : c.gate === 'REJECT' ? ' reject' : '');
     const g = c.geometry_checks || {};
     $('selected-specs').innerHTML = [
-      ['Margin survival', `${Math.round(c.margin_survival * 100)}% of perturbations`],
+      ['Margin survival', `${Math.round(c.margin_survival * 100)}%`],
       ['Distance from known cars', fmt(c.ood_distance, 2)],
       ['Model disagreement', fmt(c.disagreement, 5)],
-      ['STL shell check', g.all_checks_pass ? `Pass, ${g.triangle_count} triangles` : 'Check needed'],
+      ['STL shell check', g.all_checks_pass ? `Pass · ${g.triangle_count} tris` : 'Check needed'],
+      ['Shell size', g.dimensions_m ? `${g.dimensions_m.length.toFixed(2)} × ${g.dimensions_m.width.toFixed(2)} × ${g.dimensions_m.height.toFixed(2)} m` : 'n/a'],
+      ['Shell volume', g.signed_volume_m3 ? `${g.signed_volume_m3.toFixed(2)} m³` : 'n/a'],
       ['CFD verified', 'No, surrogate only'],
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    loadCandidateGeometry(c);
+    drawCandidateSilhouettes();
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -206,10 +283,12 @@
     r.top_candidates.slice(0, 5).forEach((c, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'cand' + (i === 0 ? ' selected' : '');
-      b.innerHTML = `<img src="${(window.SHADOVANE_ASSETS||{})['candidate-'+(i+1)] || `/static/assets/candidate-${i + 1}.jpg`}" alt="Candidate ${c.rank} concept thumbnail" />
+      const gd = (c.geometry_checks || {}).dimensions_m || {};
+      b.innerHTML = `<canvas width="320" height="144" data-rank="${c.rank}" aria-hidden="true"></canvas>
         <span class="cand-name">Candidate ${c.rank}${i === 0 ? ' (best)' : ''}</span>
         <span class="cand-cd">Cd ${fmt(c.ensemble_cd, 5)}</span>
-        <span class="cand-gate ${gateClass(c.gate)}">${gateLabel(c.gate)}</span>`;
+        <span class="cand-gate ${gateClass(c.gate)}">${gateLabel(c.gate)}</span>
+        <span class="cand-dims">STL shell ${gd.length ? gd.length.toFixed(2) + ' × ' + gd.width.toFixed(2) + ' × ' + gd.height.toFixed(2) + ' m' : ''}</span>`;
       b.addEventListener('click', () => selectCandidate(i));
       grid.appendChild(b);
     });
@@ -229,7 +308,7 @@
     log(`Floor: raw ${fmt(fl.raw_floor_cd)} below empirical support, conservative ${fmt(fl.conservative_floor_cd)} used. Not certified.`, 'warn');
     log('CFD: first check only, absolute Cd not verified. ACCEPT is trust-region routing.', 'warn');
     setStatus('idle', demoMode ? 'demo, embedded real benchmark' : 'live API', false);
-    selectCandidate(0); renderTax(); renderProof(); drawMap();
+    selectCandidate(0); renderTax(); renderProof(); drawMap(); drawCandidateSilhouettes();
   }
 
   async function runDesign() {
@@ -261,8 +340,9 @@
     $('target-cd-range').dispatchEvent(new Event('input'));
   }));
   document.querySelectorAll('.view-tabs button').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.view-tabs button').forEach((x) => x.classList.remove('active'));
-    b.classList.add('active');
+    const viewer = initSTLViewer();
+    if (viewer) viewer.setView(b.dataset.view);
+    log(`Viewport camera: ${b.dataset.view}. Real STL shell, drag to orbit.`);
   }));
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
@@ -279,13 +359,32 @@
   document.querySelectorAll('.view-tool').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.view-tool').forEach((x) => x.classList.remove('active')); b.classList.add('active');
     document.querySelectorAll('.view-tabs button').forEach((x) => x.classList.toggle('active', x.textContent === b.dataset.view));
-    log(`Viewport: ${b.dataset.view}. Concept viewport, parametric STL render pending.`);
+    const viewer = initSTLViewer();
+    if (viewer) viewer.setView(b.dataset.view);
+    log(`Viewport camera: ${b.dataset.view}. Real STL shell, drag to orbit.`);
   }));
   document.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => {
     const target = { inputs: 'inputs-panel', hardpoints: 'hardpoints-group', viewport: 'candidates-grid', tabs: 'tab-tax' }[b.dataset.focus];
     const el = target && $(target); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
-  if (window.SHADOVANE_ASSETS) $('viewport-img').src = window.SHADOVANE_ASSETS['concept-viewport'];
+  initSTLViewer();
+  const toggleWireframe = () => {
+    const viewer = initSTLViewer(); if (!viewer) return;
+    const on = viewer.setWireframe(!viewer.getState().wireframe);
+    syncToggle('vp-wireframe', on); syncToggle('tool-wireframe', on);
+    log(`STL wireframe ${on ? 'on' : 'off'}.`);
+  };
+  const toggleStreamlines = () => {
+    const viewer = initSTLViewer(); if (!viewer) return;
+    const on = viewer.setStreamlines(!viewer.getState().streamlines);
+    syncToggle('vp-streamlines', on); syncToggle('tool-streamlines', on);
+    log(`Illustrative streamline overlay ${on ? 'on. Analytic curves only, not CFD.' : 'off.'}`, on ? 'warn' : undefined);
+  };
+  $('vp-wireframe').addEventListener('click', toggleWireframe);
+  $('tool-wireframe').addEventListener('click', toggleWireframe);
+  $('vp-streamlines').addEventListener('click', toggleStreamlines);
+  $('tool-streamlines').addEventListener('click', toggleStreamlines);
+  $('vp-reset').addEventListener('click', () => { const v = initSTLViewer(); if (v) v.setView('Iso'); });
   function openSignIn() { $('sign-in-modal').hidden = false; $('sign-in-error').textContent = backendOnline ? '' : 'Backend is not deployed on this demo host yet, so sign-in cannot verify here. Demo Desk remains fully readable.'; $('api-key-input').focus(); }
   function closeSignIn() { $('sign-in-modal').hidden = true; }
   $('sign-in-btn').addEventListener('click', () => {
@@ -354,7 +453,7 @@
 
   const TOUR = [
     ['target-group', '1. Start with a target', 'The engineer names target Cd 0.220, fastback body and WWC wheels. Shadovane works backwards from that number instead of only scoring a finished car.'],
-    ['candidate-block', '2. Inspect candidates', 'The real benchmark generated 500 candidates. Best shown candidate is Cd 0.21897. Click any candidate or simulation-tree row to inspect it without signing in.'],
+    ['candidate-block', '2. Inspect candidates', 'The real benchmark generated 500 candidates. Best shown candidate is Cd 0.21897. The centre viewport is its real parametric STL shell: drag to orbit it, switch candidates to change geometry, no sign-in needed.'],
     ['gate-block', '3. Read the safety gate', 'Gate routing is 17 accept, 463 verify with CFD and 20 reject. Most candidates need CFD. Accept means trust-region routing only, never verified.'],
     ['floor-block', '4. Respect the floor', 'Conservative floor is Cd 0.21088. A 0.200 target is below it, so the preset scenario marks it unreachable instead of rewarding a model lie.'],
     ['tabs-panel', '5. Price the hardpoints', 'Drag tax shows what each fixed packaging step costs or saves. Roof height +10 mm gives −0.00457 Cd in the surrogate. Proof and Territory map stay open in Demo Desk.'],

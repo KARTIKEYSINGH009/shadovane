@@ -38,7 +38,7 @@
 <div class="ribbon" aria-label="Toolbar">
   <div class="ribbon-group"><button type="button" class="tool primary" id="ribbon-run">▶<span>Run</span></button><button type="button" class="tool" id="ribbon-reset">↺<span>Reset</span></button></div>
   <div class="ribbon-group"><button type="button" class="tool view-tool active" data-view="Iso">⬡<span>Iso</span></button><button type="button" class="tool view-tool" data-view="Side">▭<span>Side</span></button><button type="button" class="tool view-tool" data-view="Top">▱<span>Top</span></button><button type="button" class="tool view-tool" data-view="Front">▢<span>Front</span></button></div>
-  <div class="ribbon-group"><button type="button" class="tool" disabled title="Planned: pressure field needs CFD">◐<span>Pressure</span></button><button type="button" class="tool" disabled title="Illustrative only in concept viewport">≋<span>Streamlines</span></button><button type="button" class="tool" disabled title="Planned: parametric STL render">▦<span>Wireframe</span></button></div>
+  <div class="ribbon-group"><button type="button" class="tool" disabled title="Planned: pressure field needs CFD">◐<span>Pressure</span></button><button type="button" class="tool" id="tool-streamlines" aria-pressed="false" title="Illustrative streamline overlay, not CFD">≋<span>Streamlines</span></button><button type="button" class="tool" id="tool-wireframe" aria-pressed="false" title="Toggle STL wireframe">▦<span>Wireframe</span></button></div>
   <div class="ribbon-group"><a class="tool" id="ribbon-json" href="/static/demo-report.json" download>⇩<span>Report</span></a><button type="button" class="tool" id="ribbon-stl" title="STL export is signed-in only">⬢<span>Export STL</span></button></div>
 </div>
 
@@ -140,17 +140,23 @@
       <div class="viewport-head">
         <div><strong id="viewport-title">Candidate 1</strong><span id="viewport-sub">Fastback · WWC · target Cd 0.220</span></div>
         <div class="view-tabs" role="tablist" aria-label="Viewport">
-          <button type="button" class="active">Iso</button><button type="button">Side</button><button type="button">Top</button><button type="button">Front</button>
+          <button type="button" class="active" data-view="Iso">Iso</button><button type="button" data-view="Side">Side</button><button type="button" data-view="Top">Top</button><button type="button" data-view="Front">Front</button>
         </div>
       </div>
-      <figure class="viewport">
-        <img id="viewport-img" src="/static/assets/concept-viewport.jpg" alt="Concept fastback in an aerodynamic design viewport with streamlines" />
+      <figure class="viewport" id="stl-viewport">
+        <canvas id="stl-canvas" tabindex="0" role="img" aria-label="Interactive 3D parametric STL shell of the selected candidate. Drag to orbit, scroll to zoom."></canvas>
+        <div class="viewport-tools" role="group" aria-label="Viewport display toggles">
+          <button type="button" class="vp-toggle" id="vp-wireframe" aria-pressed="false">Wireframe</button>
+          <button type="button" class="vp-toggle" id="vp-streamlines" aria-pressed="false">Streamlines · illustrative</button>
+          <button type="button" class="vp-toggle" id="vp-reset">Reset view</button>
+        </div>
         <div class="view-cube" aria-hidden="true"><span class="cube-top">TOP</span><span class="cube-front">FRONT</span><span class="cube-side">SIDE</span></div>
         <div class="axes" aria-hidden="true"><span class="axis-z">Z ↑</span><span class="axis-y">Y ↙</span><span class="axis-x">X →</span></div>
         <div class="flow-arrow" aria-hidden="true">FLOW ⟶</div>
+        <div class="viewport-status" id="viewport-status">Loading candidate STL shell…</div>
         <figcaption>
-          <span class="tag">Concept viewport</span>
-          <span>Parametric STL shell pending visual render. Streamlines are illustrative, not CFD.</span>
+          <span class="tag">Real STL shell</span>
+          <span id="viewport-caption">Parametric geometry from candidate parameters. Drag to orbit, scroll to zoom, double-click resets. Not Class-A CAD, no wheels. Streamline overlay is illustrative, not CFD.</span>
         </figcaption>
       </figure>
       <div class="candidate-head tour-target" id="candidate-block"><h3>Candidate designs</h3><span id="run-id-tag">Real benchmark run</span></div>
@@ -242,7 +248,8 @@
     <p class="hint">Recruiter? Close this. The Demo Desk already shows the real benchmark, gate, floor and honest CFD status.</p>
   </div>
 </div>
-<script src="/static/assets.js"></script>
+<script src="/static/stl-assets.js"></script>
+<script src="/static/stl-viewer.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>
