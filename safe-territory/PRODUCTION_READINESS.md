@@ -79,7 +79,7 @@ full production claim.
 
 ## Exact remaining blockers to 100% production tool
 
-1. **CFD proof is missing.** Known-car validation, mesh convergence, converged candidate run, parsed force coefficients, and target/predicted/CFD comparison are not complete. `cfd_verified=false` must remain everywhere until then.
+1. **CFD absolute proof is missing.** OpenFOAM first check (2026-12-30): known DrivAerML dataset Cd 0.30351; coarse full Cd 0.32571 (+7.3%), half-car Cd 0.33070 (+9.0%, not converged). Candidate target Cd 0.220, predicted 0.220027; coarse full Cd 0.21059, half-car Cd 0.17415. Ranking direction is consistent, but absolute Cd is mesh-sensitive and NOT verified. `cfd_verified=false` for production claims until boundary layers, mesh convergence, rotating wheels, and matched validation pass.
 2. **Geometry is parametric shell only.** It is watertight and 23-parameter mapped, but not a true DrivAer morph, not Class-A CAD, no rotating wheels/suspension/cooling packaging. Production engineering use needs CAD-grade geometry or a clearly bounded concept-stage label.
 3. **Model startup trains/builds in-process.** No versioned model artifact, checksum, model registry, warm cache, or reproducibility manifest for teacher/student/VAE weights. Startup time, memory, and deterministic rebuild must be measured and controlled.
 4. **Synchronous serialized compute.** One run at a time protects the model stack but limits throughput. Add job queue, workers, cancellation, progress, timeouts, and per-user quotas.
@@ -96,7 +96,7 @@ full production claim.
 
 Allowed: "Local production-hardened research workbench with real-data surrogate
 benchmarks, trust-region routing, saved runs, report/STL downloads, Docker/CI
-scaffolding, and honest CFD-pending status."
+scaffolding, and honest CFD first-check status, absolute Cd not verified."
 
 Not allowed: "100% production engineering tool", "CFD-verified", "certified
 floor", "Class-A CAD", or "safe for production vehicle decisions" until the

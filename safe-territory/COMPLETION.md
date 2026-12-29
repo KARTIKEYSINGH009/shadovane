@@ -22,25 +22,22 @@
 - Drag-tax sign stability 8/8.
 - MarginForge latest Spearman 0.653, p=1.4e-30, CI [0.558,0.740], surrogate-internal. UI audit proof card 0.628.
 - Geometry watertight/manifold/Euler 2/0 self-intersections, dimension error 0.0 mm, parametric shell only.
-- UI screenshots rerun from latest real benchmark report: conservative floor 0.2109, raw 0.2022, gate 17/463/20, CFD NONE YET.
+- UI screenshots rerun from latest real benchmark report: conservative floor 0.2109, raw 0.2022, gate 17/463/20, CFD FIRST CHECK, ABSOLUTE NOT VERIFIED.
 
 ## Blocked / not proof
-- No CFD proof yet. cfd_verified=false everywhere.
-- OpenFOAM status file: pipeline smoke only, coarse 7,496-cell mesh, 30 iterations, not converged, forceCoeffs blocker in packaged v1912, manual Cd estimate 0.29766 not quotable.
-- Known DrivAerML validation not completed in status file. Later known-case folders exist from parallel OpenFOAM work, but no final validated Cd comparison was integrated here.
+- OpenFOAM first check (2026-12-30): known DrivAerML dataset Cd 0.30351; coarse full Cd 0.32571 (+7.3%), half-car Cd 0.33070 (+9.0%, not converged). Candidate target Cd 0.220, predicted 0.220027; coarse full Cd 0.21059, half-car Cd 0.17415. Ranking direction is consistent, but absolute Cd is mesh-sensitive and NOT verified. `cfd_verified=false` for production claims until boundary layers, mesh convergence, rotating wheels, and matched validation pass.
 - Parametric STL is not DrivAer mesh morph, not Class-A CAD, no wheels/suspension.
 - Synthetic fallback exists and is labelled; synthetic numbers are not real proof.
 
 ## Next CFD proof
-1. Finish known DrivAerML car validation with matched Aref/lRef/speed/force convention.
-2. Fix forceCoeffs route, preferably OpenFOAM 11.
-3. Mesh convergence coarse/medium/fine, residuals below 1e-4, stable Cd.
-4. Run normal Cd 0.220 candidate vs safe-territory Cd 0.220 candidate, yaw/ride sweep.
-5. Compare target/predicted/CFD Cd. Only then claim CFD-verified.
+1. Boundary layers and mesh convergence coarse/medium/fine, residuals below 1e-4, stable Cd.
+2. Rotating wheels / rolling road and matched known-car validation.
+3. Run normal Cd 0.220 candidate vs safe-territory Cd 0.220 candidate, yaw/ride sweep.
+4. Compare target/predicted/CFD Cd. Only then claim CFD-verified.
 
 ## Production checklist / blockers
 - [x] Clean final ZIP rebuilt excluding caches, `.venv`, saved_runs, raw CSV, installed OpenFOAM/deps roots, DrivAerML raw STL, triSurface duplicates, polyMesh, OpenFOAM time/processor/postProcessing dirs, logs, binaries, and any `coefficient.dat`.
-- [ ] CFD proof blocker: no converged known-car + candidate OpenFOAM comparison integrated; `cfd_verified=false`.
+- [ ] CFD proof blocker: first check done, absolute Cd not verified; `cfd_verified=false` for production claims.
 - [ ] Production deployment blocker: no push/deploy performed; live website still separate Rotunda showcase, workbench not deployed.
 - [ ] Geometry blocker: parametric STL shell only, not DrivAer morph/Class-A CAD.
 - [ ] Floor blocker: conservative floor is empirical-support guard, not CFD-certified floor.

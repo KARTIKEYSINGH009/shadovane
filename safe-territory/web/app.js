@@ -16,6 +16,7 @@
 
   let metadata = null;
   let lastReport = null;
+  let demoMode = false;
 
   function renderHardpointInputs(specs) {
     hpContainer.innerHTML = '';
@@ -172,7 +173,7 @@
       ? `CAUTION: raw ${rawFloor.toFixed(4)} below support`
       : `Raw ${rawFloor.toFixed(4)} · conservative ${consFloor.toFixed(4)}`;
     document.getElementById('floor-caution-text').textContent =
-      `k=${fl.empirical_k || 25} nearest same body/wheel: min ${(fl.empirical_local_min_cd ?? rawFloor).toFixed(4)}, q05 ${(fl.empirical_local_q05_cd ?? consFloor).toFixed(4)}. Conservative = max(raw, q05). Reachable: ${report.datumdual.target_reachable_conservative}. Not certified, no CFD yet.`;
+      `k=${fl.empirical_k || 25} nearest same body/wheel: min ${(fl.empirical_local_min_cd ?? rawFloor).toFixed(4)}, q05 ${(fl.empirical_local_q05_cd ?? consFloor).toFixed(4)}. Conservative = max(raw, q05). Reachable: ${report.datumdual.target_reachable_conservative}. Not certified, CFD absolute not verified.`;
     const barMin = Math.min(rawFloor, consFloor, report.target_cd) - 0.004;
     const barMax = Math.max(rawFloor, consFloor, report.target_cd) + 0.004;
     const pct = (v) => `${Math.max(0, Math.min(100, ((v - barMin) / (barMax - barMin)) * 100))}%`;
@@ -200,8 +201,8 @@
     document.getElementById('map-thresholds').textContent =
       `OOD ACC <= ${report.trust.thresholds.ood_accept.toFixed(2)} · REJ > ${report.trust.thresholds.ood_verify.toFixed(2)}`;
 
-    dlJson.href = `/api/runs/${runId}/report.json`;
-    dlMd.href = `/api/runs/${runId}/report.md`;
+    dlJson.href = demoMode ? '/static/demo-report.json' : `/api/runs/${runId}/report.json`;
+    dlMd.href = demoMode ? 'https://github.com/KARTIKEYSINGH009/shadovane/blob/main/safe-territory/REAL_DATA_RESULTS.md' : `/api/runs/${runId}/report.md`;
     downloadBar.style.display = 'flex';
 
     // Drag-tax table
@@ -243,7 +244,7 @@
         </div>
         <div class="cand-note">${c.gate_reason}</div>
         <div class="btn-row">
-          <a class="btn-secondary" href="/api/runs/${runId}/candidates/${c.rank}/stl" download>EXPORT STL</a>
+          ${demoMode ? '<span class="btn-secondary">STL VIA LOCAL API</span>' : `<a class="btn-secondary" href="/api/runs/${runId}/candidates/${c.rank}/stl" download>EXPORT STL</a>`}
         </div>
       `;
       grid.appendChild(card);
@@ -273,7 +274,7 @@
       const data = await res.json();
       renderReport(data);
     } catch (err) {
-      alert('Run failed: ' + err.message);
+      if (!demoMode) alert('Run failed: ' + err.message);
     } finally {
       runBtn.disabled = false;
       runBtn.textContent = 'RUN SAFE TERRITORY';
@@ -302,14 +303,19 @@
 
   // Boot: load metadata and run initial 0.22 fastback WWC check
   fetch('/api/metadata')
-    .then((r) => r.json())
+    .then((r) => { if (!r.ok) throw new Error('API offline'); return r.json(); })
     .then((meta) => {
       metadata = meta;
       runtimeBanner.textContent = `MODE: ${meta.runtime_mode}`;
       renderHardpointInputs(meta.hardpoints);
       return runTerritory();
     })
-    .catch((err) => {
-      runtimeBanner.textContent = `API ERROR: ${err.message}`;
-    });
+    .catch(() => fetch('/static/demo-report.json').then((r) => r.json()).then((report) => {
+      demoMode = true;
+      runtimeBanner.textContent = 'DEMO MODE: API OFFLINE · EMBEDDED REAL BENCHMARK REPORT';
+      const specs = Object.entries(report.hardpoints_physical).map(([name, mean]) => ({name, label:name, unit:'dataset', min:mean-100, max:mean+100, mean}));
+      metadata = {hardpoints: specs};
+      renderHardpointInputs(specs);
+      renderReport(report);
+    }).catch((err) => { runtimeBanner.textContent = `DEMO LOAD ERROR: ${err.message}`; }));
 })();

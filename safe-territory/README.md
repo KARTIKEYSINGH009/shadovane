@@ -62,7 +62,7 @@ SHADOVANE_CSV_PATH=/path/to/drivaer_merged_for_gemini.csv \
 - **Trust-Region 2026-12-29 run (`n=2000`, fastback WWC target `0.220`):** teacher test $R^2 = 0.9160$, MAE `0.00525`; conformal 90% `+/-0.01136` (`91.6%` cov), 95% `+/-0.01352` (`94.8%` cov); generated gate counts `ACCEPT 35 / VERIFY_CFD 1963 / REJECT 2`; unconstrained floor `0.19728` student / `0.20071` ensemble caught and `REJECT`ed. Full JSON preserved in `reports/measured_trust_region_2026_12_29.json`.
 
 ## Honest Limits (Read Before Claiming Proof)
-1. **No CFD proof yet:** Every candidate has `cfd_verified = false` until real OpenFOAM runs are executed and parsed via `openfoam/scripts/compare_cfd.py`.
+1. **CFD first check, absolute Cd not verified:** OpenFOAM first check (2026-12-30): known DrivAerML dataset Cd 0.30351; coarse full Cd 0.32571 (+7.3%), half-car Cd 0.33070 (+9.0%, not converged). Candidate target Cd 0.220, predicted 0.220027; coarse full Cd 0.21059, half-car Cd 0.17415. Ranking direction is consistent, but absolute Cd is mesh-sensitive and NOT verified. `cfd_verified=false` for production claims until boundary layers, mesh convergence, rotating wheels, and matched validation pass.
 2. **`ACCEPT` is routing, not proof:** `ACCEPT` strictly means inside the calibrated tabular surrogate trust region (`val q80` disagreement and 5-NN OOD), never wind-tunnel or CFD certification.
 3. **Offline synthetic fallback:** When `SHADOVANE_CSV_PATH` is not supplied, the engine runs on `CALIBRATED_SYNTHETIC_LOCAL` (explicitly tagged in every API payload and report). A supplied-but-missing CSV path is an error, never a silent synthetic fallback.
 4. **Parametric STL vs. real DrivAer morph:** `geometry.py` exports a watertight parametric car-shell loft for dimensional checks and OpenFOAM pipeline validation—not a true DrivAerNet++ FFD mesh morph, not Class-A surfacing, and without rotating wheels/suspension.
@@ -72,13 +72,13 @@ SHADOVANE_CSV_PATH=/path/to/drivaer_merged_for_gemini.csv \
 See `REAL_DATA_RESULTS.md` for real-data passes. Latest Gemini-audit rerun: teacher test R2 0.9160 MAE 0.00525, primary gate 17/463/20 (92.6% VERIFY_CFD; UI proof card retains audit benchmark 92.8%, 464/500), MarginForge Spearman 0.653 latest (audit card 0.628), geometry 23/23 params used with 0 clipped.
 
 ## Final completion run, 2026-12-30
-- Tests: 22 passed synthetic pytest (67.45s), 22 passed real-CSV pytest (317.10s). FastAPI TestClient included. Dependencies pin `pydantic>=2.7,<3`, `fastapi>=0.115,<1.0` (installed pydantic 2.14.4, FastAPI 0.170.3).
+- Tests: 31 passed in pushed safe-territory suite. Earlier passes: 22 synthetic pytest, 22 real-CSV pytest. FastAPI TestClient included. Dependencies pin `pydantic>=2.7,<3`, `fastapi>=0.115,<1.0` (installed pydantic 2.14.4, FastAPI 0.170.3).
 - Real benchmark rerun: runtime `REAL_DRIVAERNET_CSV`, teacher test R2 0.9160 MAE 0.00525, conformal 90 coverage 91.6%, 95 coverage 95.0%.
 - Target sweep median ensemble error: Cd 0.20 = 0.00600, 0.21 = 0.00154, 0.22 = 0.00107, 0.25 = 0.00085.
 - Floors raw/conservative: estateback 0.23329/0.23877, fastback 0.20217/0.21088, notchback 0.20603/0.20822. All floor_caution=true, VERIFY_CFD/not certified because raw is below empirical q05. Unconstrained reward-hacking floors REJECT.
 - MarginForge latest Spearman 0.653, p=1.4e-30, CI [0.558,0.740], surrogate-internal only. UI audit proof card shows prior 0.628 benchmark.
 - UI screenshots: `reports/ui-desktop.png`, `reports/ui-mobile.png`.
-- OpenFOAM: pipeline smoke only per `OPENFOAM_PROOF_STATUS.md`; no known-car validation, no converged candidate CFD, no verified Cd. Coarse smoke Cd estimate must not be quoted as CFD proof.
+- OpenFOAM: OpenFOAM first check (2026-12-30): known DrivAerML dataset Cd 0.30351; coarse full Cd 0.32571 (+7.3%), half-car Cd 0.33070 (+9.0%, not converged). Candidate target Cd 0.220, predicted 0.220027; coarse full Cd 0.21059, half-car Cd 0.17415. Ranking direction is consistent, but absolute Cd is mesh-sensitive and NOT verified. `cfd_verified=false` for production claims until boundary layers, mesh convergence, rotating wheels, and matched validation pass. See `OPENFOAM_PROOF_STATUS.md`.
 - Synthetic fallback numbers are labelled synthetic and are not real-data proof.
 
 ## Production deploy and runbook
